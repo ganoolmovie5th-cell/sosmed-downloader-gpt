@@ -49,6 +49,7 @@ const english = {
   "Simpan konten milik Anda atau yang Anda punya izin untuk unduh.": "Save content you own or have permission to download.",
   "Bahasa": "Language",
   "Tema": "Theme",
+  "Tema gelap": "Dark theme",
   "Navigasi utama": "Main navigation",
   "Filter jenis media": "Filter media type",
   "Platform yang dapat dicoba": "Available platforms",

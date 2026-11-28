@@ -97,9 +97,18 @@ fetch('/support.json').then(response => { if (!response.ok) throw new Error(); r
 
 document.querySelectorAll('[aria-label]').forEach(node => { node.dataset.i18nAria = node.getAttribute('aria-label'); });
 document.querySelectorAll('img[src="/icons/tiktok.svg"]').forEach(node => { node.dataset.platform = 'tiktok'; });
-$('#language').value = language;
-$('#theme').value = theme;
-$('#language').addEventListener('change', event => applyLanguage(event.target.value));
-$('#theme').addEventListener('change', event => applyTheme(event.target.value));
+function syncPreferences() {
+  document.querySelectorAll('[data-language]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.language === language)));
+  $('#theme').setAttribute('aria-pressed', String(theme === 'dark'));
+}
+document.querySelectorAll('[data-language]').forEach(button => button.addEventListener('click', () => {
+  applyLanguage(button.dataset.language);
+  syncPreferences();
+}));
+$('#theme').addEventListener('click', () => {
+  applyTheme(theme === 'light' ? 'dark' : 'light');
+  syncPreferences();
+});
 applyLanguage(language);
 applyTheme(theme);
+syncPreferences();
