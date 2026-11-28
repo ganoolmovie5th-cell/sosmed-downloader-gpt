@@ -1,5 +1,15 @@
 'use strict';
 const english = {
+  "URL postingan atau username Instagram": "Post URL or Instagram username",
+  "Masukkan URL postingan atau @username Instagram. Akses username masih eksperimental.": "Enter a post URL or Instagram @username. Username access is experimental.",
+  "Postingan publik dan username Instagram (eksperimental). Akun privat dan story tidak didukung.": "Public posts and Instagram usernames (experimental). Private accounts and stories are not supported.",
+  "Jika tautan kedaluwarsa, submit kembali postingannya.": "If a link expires, submit the post again.",
+  "Buka sumber": "Open source",
+  "Unduhan gagal. Coba ulang atau buka sumber.": "Download failed. Retry or open the source.",
+  "Pratinjau tidak tersedia. Coba unduh berkas.": "Preview unavailable. Try downloading the file.",
+  "Instagram membatasi akses username ini. Gunakan URL postingan publiknya.": "Instagram restricts access to this username. Use a public post URL.",
+  "Hasil username terbatas pada media yang tersedia di halaman awal profil publik, maksimal 20 berkas. Gunakan URL postingan untuk media yang tidak muncul.": "Username results include available media from the first public profile page, up to 20 files. Use a post URL for missing media.",
+
   "Pilih semua": "Select all",
   "Hapus pilihan": "Clear selection",
   "Unduh ZIP": "Download ZIP",
@@ -138,7 +148,7 @@ document.documentElement.dataset.theme = theme;
 function t(text) {
   if (language === 'id') return text;
   if (Object.hasOwn(english, text)) return english[text];
-  return text.replace(/^(\d+) dipilih$/, '$1 selected').replace(/^Menyiapkan ZIP (\d+)\/(\d+)…$/, 'Preparing ZIP $1/$2…').replace(/^ZIP: (\d+) berhasil, (\d+) gagal\. Media gagal tetap dipilih untuk dicoba ulang\.$/, 'ZIP: $1 succeeded, $2 failed. Failed files remain selected for retry.').replace(/^(\d+) berkas ditemukan\. Pilih media yang ingin disimpan\.$/, '$1 files found. Choose a file to save.')
+  return text.replace(/^Pilih media (\d+)$/, 'Select media $1').replace(/^(\d+) dipilih$/, '$1 selected').replace(/^Menyiapkan ZIP (\d+)\/(\d+)…$/, 'Preparing ZIP $1/$2…').replace(/^ZIP: (\d+) berhasil, (\d+) gagal\. Media gagal tetap dipilih untuk dicoba ulang\.$/, 'ZIP: $1 succeeded, $2 failed. Failed files remain selected for retry.').replace(/^(\d+) berkas ditemukan\. Pilih media yang ingin disimpan\.$/, '$1 files found. Choose a file to save.')
     .replace(/^Mengunduh ([\d.]+) MB…$/, 'Downloading $1 MB…')
     .replace(/^Foto (\d+) dari postingan$/, 'Photo $1 from the post')
     .replace(/^Unduh (.+) (\d+)$/, (_, label, index) => `Download ${t(label)} ${index}`)

@@ -90,3 +90,6 @@ Pengunjung baru mulai dalam bahasa ID dan tema Light. Pilihan EN/Dark tersimpan 
 Select individual media or all results and download a ZIP (100 MB total media limit). Failed ZIP entries remain selected for retry. Individual downloads have a retry button and retain the 150 MB limit. Format and size are shown when known; actual MIME and size update after downloading. Large previews open in a keyboard-accessible dialog. The last 20 successful post URLs are stored only in this browser and can be cleared; media URLs and files are not saved in history.
 
 Run frontend checks with `node --test tests/*.cjs`. ZIP tests also require Python 3.
+
+### Compact media cards and Instagram usernames
+Cards show selection, preview and download actions; source links appear only after a failed download. Instagram usernames and profile URLs are accepted experimentally, limited to the first public profile page and 20 media files. Live profile probes returned HTTP 429; use post URLs when profile access is restricted.

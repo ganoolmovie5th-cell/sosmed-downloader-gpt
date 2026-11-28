@@ -71,7 +71,7 @@ def structured_media(documents, code):
                     if videos or entry.get('video_url'):
                         best = max(videos, key=lambda x: (x.get('width') or 0)*(x.get('height') or 0)) if videos else {'url': entry['video_url']}
                         items.append(media_item(best.get('url'), 'video', best.get('width') or entry.get('original_width'), best.get('height') or entry.get('original_height')))
-                    elif photos or entry.get('display_url'):
+                    elif (photos or entry.get('display_url')) and not entry.get('is_video'):
                         best = max(photos, key=lambda x: (x.get('width') or 0)*(x.get('height') or 0)) if photos else {'url': entry['display_url']}
                         items.append(media_item(best.get('url'), 'image', best.get('width') or entry.get('original_width'), best.get('height') or entry.get('original_height')))
                 if any(items):
@@ -110,6 +110,33 @@ def instagram(url):
     if not public:
         raise ResolveError('Instagram membatasi postingan ini untuk pengunjung tanpa login.', 422)
     return structured_media([public], code)
+
+def instagram_profile(url):
+    username = urlsplit(url).path.strip('/')
+    response = requests.get('https://www.instagram.com/api/v1/users/web_profile_info/',
+                            params={'username': username},
+                            headers={'User-Agent': 'Mozilla/5.0', 'X-IG-App-ID': '936619743392459'})
+    message = 'Instagram membatasi akses username ini. Gunakan URL postingan publiknya.'
+    if response.status_code != 200:
+        raise ResolveError(message, 422)
+    try:
+        user = (response.json().get('data') or {}).get('user') or {}
+    except (ValueError, AttributeError):
+        raise ResolveError(message, 422)
+    if not user or user.get('is_private'):
+        raise ResolveError(message, 422)
+    items = []
+    # shortcut: only the public profile's first page, never crawl an entire account on Vercel.
+    for edge in (user.get('edge_owner_to_timeline_media') or {}).get('edges', [])[:12]:
+        node = edge.get('node') or {}
+        if node.get('shortcode'):
+            found, _ = structured_media([node], node['shortcode'])
+            items.extend(found)
+        if len(items) >= 20:
+            break
+    if not any(items):
+        raise ResolveError(message, 422)
+    return items, '@' + username
 
 def public_page(url):
     response = requests.get(url, headers={'User-Agent': 'Mozilla/5.0'})
@@ -185,7 +212,11 @@ def resolve(url):
         items, title = x_media(data), data.get('text', '')
         warnings.append('X menyediakan data embed publik; media tertentu mungkin tidak tersedia.')
     elif platform == 'instagram':
-        items, title = instagram(url)
+        if len(urlsplit(url).path.strip('/').split('/')) == 1:
+            items, title = instagram_profile(url)
+            warnings.append('Hasil username terbatas pada media yang tersedia di halaman awal profil publik, maksimal 20 berkas. Gunakan URL postingan untuk media yang tidak muncul.')
+        else:
+            items, title = instagram(url)
     elif platform == 'threads':
         items, title = public_page(url)
     else:

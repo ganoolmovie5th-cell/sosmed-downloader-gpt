@@ -37,6 +37,8 @@ def validate_post(value):
     if not isinstance(value, str) or len(value) > 2048:
         raise ResolveError('Masukkan URL postingan publik yang valid.')
     value = value.strip()
+    if re.fullmatch(r'@?[A-Za-z0-9_](?:[A-Za-z0-9_.]{0,28}[A-Za-z0-9_])?', value):
+        value = 'https://www.instagram.com/' + value.lstrip('@') + '/'
     if re.search(r'[\x00-\x20\\]', value):
         raise ResolveError('URL mengandung karakter yang tidak valid.')
     try:
@@ -50,6 +52,8 @@ def validate_post(value):
     p, query = u.path.rstrip('/'), ''
     if platform == 'instagram':
         match = re.fullmatch(r'/(?:p|reel|reels|tv)/([A-Za-z0-9_-]+)', p)
+        if not match and p.strip('/') not in ('p', 'reel', 'reels', 'tv', 'stories', 'accounts', 'explore', 'direct'):
+            match = re.fullmatch(r'/[A-Za-z0-9_](?:[A-Za-z0-9_.]{0,28}[A-Za-z0-9_])?', p)
         host = 'www.instagram.com'
     elif platform == 'tiktok':
         match = re.fullmatch(r'/@[\w.-]+/(?:video|photo)/(\d+)', p, re.ASCII)

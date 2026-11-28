@@ -19,11 +19,17 @@ class URLTests(unittest.TestCase):
     def test_rejects_profiles_shortlinks_ssrf_and_ambiguous_urls(self):
         for url in [None, [], 'http://x.com/a/status/1', 'https://127.0.0.1/a', 'https://x.com.evil.test/a/status/1',
                     'https://x.com@evil.test/a/status/1', 'https://user@x.com/a/status/1',
-                    'https://x.com:444/a/status/1', 'https://x.com/a', 'https://www.instagram.com/user/',
+                    'https://x.com:444/a/status/1', 'https://x.com/a', 'https://www.instagram.com/accounts/',
                     'https://vm.tiktok.com/abc', 'https://x.com/a/status/1/../../foo', 'https://x.com/a/status/1\nfoo',
                     'https://www.facebook.com/watch/?v=http://127.0.0.1', 'https://x.com:bad/a/status/1',
                     'https://x.com/a\\status/1', 'https://www.facebook.com/flx/warn/?u=https://evil.test']:
             with self.subTest(url=url), self.assertRaises(ResolveError): validate_post(url)
+    def test_instagram_usernames(self):
+        for value in ['@some.user', 'some.user', 'https://www.instagram.com/some.user/']:
+            self.assertEqual(validate_post(value), ('instagram', 'https://www.instagram.com/some.user'))
+        for value in ['@a/b', '@' + 'a'*31, 'https://www.instagram.com/stories/', '@user@evil.test']:
+            with self.assertRaises(ResolveError): validate_post(value)
+
     def test_cdn_allowlist(self):
         self.assertTrue(allowed_url('https://video.xx.fbcdn.net/a.mp4?token=123'))
         for url in ['http://pbs.twimg.com/a.jpg','https://pbs.twimg.com.evil.test/a','https://evil.test/a',
@@ -65,6 +71,22 @@ class MediaTests(unittest.TestCase):
 
 
 class InstagramTests(unittest.TestCase):
+    def test_profile_handles_private_blocked_and_public_media(self):
+        from server.worker import instagram_profile
+        from unittest.mock import MagicMock
+        response = MagicMock(status_code=429)
+        with patch('server.worker.requests.get', return_value=response):
+            with self.assertRaises(ResolveError): instagram_profile('https://www.instagram.com/test')
+            response.status_code = 200
+            response.json.return_value = {'data': {'user': {'is_private': True}}}
+            with self.assertRaises(ResolveError): instagram_profile('https://www.instagram.com/test')
+            response.json.return_value = {'data': {'user': {'is_private': False, 'edge_owner_to_timeline_media': {'edges': [
+                {'node': {'shortcode': 'ABC', 'display_url': 'https://s.cdninstagram.com/full.jpg'}},
+                {'node': {'shortcode': 'DEF', 'is_video': True, 'display_url': 'https://s.cdninstagram.com/poster.jpg'}}]}}}}
+            items, title = instagram_profile('https://www.instagram.com/test')
+            self.assertEqual(len(items), 1)
+            self.assertEqual(title, '@test')
+
     def test_uses_only_logged_out_public_payload(self):
         from server.worker import instagram
         from unittest.mock import MagicMock

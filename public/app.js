@@ -10,7 +10,8 @@ let zipBusy = false;
 let historyEntries = [];
 try { const saved = JSON.parse(localStorage.getItem('sosmed-history') || '[]'); if (Array.isArray(saved)) historyEntries = saved.filter(url => typeof url === 'string' && url.length <= 2048 && safeMediaURL(url) && detect(url)).slice(0,20); } catch {}
 function status(message, state = '') { setCopy($('#status'), message); $('#status').className = `status ${state}`; }
-function detect(value) { try { return hostPlatforms[new URL(value).hostname.replace(/^www\./, '')]; } catch { return null; } }
+function normalizeInput(value) { value = value.trim(); return /^@?[A-Za-z0-9_](?:[A-Za-z0-9_.]{0,28}[A-Za-z0-9_])?$/.test(value) ? `https://www.instagram.com/${value.replace(/^@/, '')}/` : value; }
+function detect(value) { value = normalizeInput(value); try { return hostPlatforms[new URL(value).hostname.replace(/^www\./, '')]; } catch { return null; } }
 $('#url').addEventListener('input', () => { const platform = detect($('#url').value); if (platform) { delete $('#detected').dataset.i18n; $('#detected').replaceChildren(platformLogo(platform)); } else setCopy($('#detected'), 'Deteksi otomatis'); });
 function busy(value) {
   $('#submit').disabled = value;
@@ -29,7 +30,7 @@ $('#resolve-form').addEventListener('submit', async (event) => {
   const timeout = setTimeout(() => controller.abort('timeout'), 28000);
   busy(true); status('Mencari media…', 'loading');
   try {
-    const response = await fetch('/api/resolve', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({url:$('#url').value.trim()}), signal:controller.signal});
+    const response = await fetch('/api/resolve', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({url:normalizeInput($('#url').value)}), signal:controller.signal});
     let data;
     try { data = await response.json(); } catch { throw new Error('Server tidak memberikan hasil yang valid. Coba lagi nanti.'); }
     if (!response.ok || !data.ok) throw new Error(data.error || 'Media tidak dapat diproses.');
@@ -61,38 +62,29 @@ function render() {
     visual.src = item.url;
     if (item.type === 'image') { visual.dataset.i18nAlt = `Foto ${index} dari postingan`; visual.alt = t(visual.dataset.i18nAlt); visual.loading = 'lazy'; visual.referrerPolicy = 'no-referrer'; }
     else { visual.controls = true; visual.preload = 'none'; visual.dataset.i18nAria = `${item.label} ${index}`; visual.setAttribute('aria-label', `${t(item.label)} ${index}`); if (item.type === 'video') visual.playsInline = true; }
-    visual.addEventListener('error', () => preview.replaceChildren(element('p', 'result-caption', 'Pratinjau tidak tersedia. Coba buka berkas.')), {once:true});
+    visual.addEventListener('error', () => preview.replaceChildren(element('p', 'result-caption', 'Pratinjau tidak tersedia. Coba unduh berkas.')), {once:true});
     preview.append(visual); card.append(preview);
-    const info = element('div', 'media-info'); const heading = element('h3'); heading.append(document.createTextNode(`${String(index).padStart(2,'0')} / `), element('span', '', item.label)); info.append(heading);
-    const dimensions = element('p'); dimensions.append(document.createTextNode(item.width && item.height ? `${item.width} × ${item.height} · ` : ''), element('span', '', 'Tanpa kompresi ulang')); info.append(dimensions);
-    const details = element('p', 'file-details'); item.detailsNode = details; showDetails(item); info.append(details);
-    const choice = element('label', 'media-choice'); const checkbox = document.createElement('input'); checkbox.type = 'checkbox'; checkbox.checked = selected.has(item); checkbox.disabled = zipBusy; checkbox.addEventListener('change', () => { checkbox.checked ? selected.add(item) : selected.delete(item); updateSelection(); }); choice.append(checkbox, element('span', '', 'Pilih media')); info.prepend(choice);
-    const expand = element('button', 'secondary', 'Pratinjau besar'); expand.type = 'button'; expand.addEventListener('click', () => openPreview(item, index)); info.append(expand);
+    const info = element('div', 'media-info');
+    const choice = element('label', 'media-choice'); const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox'; checkbox.checked = selected.has(item); checkbox.disabled = zipBusy;
+    checkbox.dataset.i18nAria = `Pilih media ${index}`; checkbox.setAttribute('aria-label', t(checkbox.dataset.i18nAria));
+    checkbox.addEventListener('change', () => { checkbox.checked ? selected.add(item) : selected.delete(item); card.classList.toggle('is-selected', checkbox.checked); updateSelection(); });
+    choice.append(checkbox); card.append(choice); card.classList.toggle('is-selected', checkbox.checked);
+    const expand = element('button', 'secondary', 'Pratinjau'); expand.type = 'button'; expand.addEventListener('click', () => openPreview(item, index)); info.append(expand);
     const download = element('button', 'primary', 'Unduh berkas'); download.type = 'button'; download.disabled = zipBusy; download.dataset.i18nAria = `Unduh ${item.label} ${index}`; download.setAttribute('aria-label', t(download.dataset.i18nAria));
     const message = element('p', 'media-message'); message.setAttribute('role','status');
     download.addEventListener('click', () => downloadMedia(item, index, download, message));
-    const links = element('div', 'media-links'), open = element('a', '', 'Buka berkas'); open.href = item.url; open.target = '_blank'; open.rel = 'noopener noreferrer';
-    const copy = element('button', '', 'Salin tautan'); copy.type = 'button'; copy.dataset.i18nAria = `Salin tautan media ${index}`; copy.setAttribute('aria-label', t(copy.dataset.i18nAria));
-    copy.addEventListener('click', async () => { try { await navigator.clipboard.writeText(item.url); setCopy(message, 'Tautan media disalin.'); } catch { setCopy(message, 'Clipboard diblokir. Klik kanan atau tekan lama “Buka berkas” untuk menyalin tautan.'); } });
-    links.append(open, copy); info.append(download, links, message); card.append(info); $('#media-grid').append(card);
+    info.append(download, message); card.append(info); $('#media-grid').append(card);
   });
 }
 async function downloadMedia(item, index, button, message) {
   button.disabled = true; setCopy(message, 'Menghubungkan ke sumber…');
   try {
     const blob = await fetchMedia(item, MEDIA_LIMIT, bytes => setCopy(message, `Mengunduh ${(bytes / 1048576).toFixed(1)} MB…`));
-    item.bytes = blob.size; item.mime = blob.type; showDetails(item);
     saveBlob(blob, fileName(item, index, blob.type));
     setCopy(button, 'Unduh berkas'); setCopy(message, 'Berkas dikirim ke pengelola unduhan browser.');
-  } catch { setCopy(button, 'Coba ulang'); setCopy(message, 'Unduhan gagal. Coba ulang atau pilih “Buka berkas”.'); }
+  } catch { setCopy(button, 'Coba ulang'); delete message.dataset.i18n; const fallback = element('a', '', 'Buka sumber'); fallback.href = item.url; fallback.target = '_blank'; fallback.rel = 'noopener noreferrer'; message.replaceChildren(element('span', '', 'Unduhan gagal. Coba ulang atau buka sumber.'), document.createTextNode(' '), fallback); }
   finally { button.disabled = false; }
-}
-function showDetails(item) {
-  const format = item.mime || new URL(item.url).pathname.match(/\.(jpg|jpeg|png|webp|avif|gif|mp4|webm|m4a|mp3)$/i)?.[1]?.toUpperCase();
-  const node = item.detailsNode; if (!node) return;
-  node.replaceChildren();
-  if (format) node.append(document.createTextNode(format + ' · '));
-  node.append(item.bytes ? document.createTextNode(`${(item.bytes / 1048576).toFixed(2)} MB`) : element('span', '', 'Ukuran tersedia setelah unduh'));
 }
 function updateSelection() {
   setCopy($('#selection-count'), `${selected.size} dipilih`);
@@ -110,7 +102,6 @@ $('#download-zip').addEventListener('click', async () => {
       setCopy($('#batch-status'), `Menyiapkan ZIP ${files.length + failed + 1}/${items.length}…`);
       try {
         const blob = await fetchMedia(item, ZIP_LIMIT - used);
-        item.bytes = blob.size; item.mime = blob.type; showDetails(item);
         files.push({name:fileName(item, media.indexOf(item) + 1, blob.type), bytes:new Uint8Array(await blob.arrayBuffer())});
         used += blob.size; selected.delete(item);
       } catch { failed++; }
@@ -125,7 +116,7 @@ function openPreview(item, index) {
   visual.src = item.url; visual.referrerPolicy = 'no-referrer';
   if (item.type === 'image') { visual.alt = `${t('Foto')} ${index}`; }
   else { visual.controls = true; visual.preload = 'metadata'; visual.playsInline = true; }
-  visual.addEventListener('error', () => $('#preview-content').replaceChildren(element('p', '', 'Pratinjau tidak tersedia. Coba buka berkas.')), {once:true});
+  visual.addEventListener('error', () => $('#preview-content').replaceChildren(element('p', '', 'Pratinjau tidak tersedia. Coba unduh berkas.')), {once:true});
   $('#preview-content').replaceChildren(visual); $('#preview-dialog').showModal();
 }
 $('#close-preview').addEventListener('click', () => $('#preview-dialog').close());
