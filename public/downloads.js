@@ -1,0 +1,52 @@
+'use strict';
+const MEDIA_LIMIT = 150 * 1024 * 1024;
+const ZIP_LIMIT = 100 * 1024 * 1024;
+const extensions = {'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/avif':'avif','image/gif':'gif','video/mp4':'mp4','video/webm':'webm','audio/mp4':'m4a','audio/mpeg':'mp3'};
+function fileName(item, index, mime) {
+  return `sosmed-${index}.${item.type === 'audio' && mime === 'video/mp4' ? 'm4a' : extensions[mime] || 'bin'}`;
+}
+async function fetchMedia(item, limit, progress = () => {}) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 90000);
+  try {
+    const response = await fetch(item.url, {signal:controller.signal, credentials:'omit', referrerPolicy:'no-referrer'});
+    if (!response.ok) throw new Error('Sumber menolak unduhan.');
+    const mime = response.headers.get('content-type')?.split(';')[0] || '';
+    if (!/^(image|video|audio)\//.test(mime)) throw new Error('Sumber tidak mengembalikan berkas media.');
+    if (Number(response.headers.get('content-length')) > limit) throw new Error('Batas ukuran unduhan terlampaui.');
+    const reader = response.body.getReader(), chunks = []; let bytes = 0;
+    while (true) {
+      const {done, value} = await reader.read(); if (done) break;
+      bytes += value.length;
+      if (bytes > limit) { await reader.cancel(); throw new Error('Batas ukuran unduhan terlampaui.'); }
+      chunks.push(value); progress(bytes);
+    }
+    if (!bytes) throw new Error('Berkas kosong.');
+    return new Blob(chunks, {type:mime});
+  } finally { controller.abort(); clearTimeout(timer); }
+}
+function saveBlob(blob, name) {
+  const url = URL.createObjectURL(blob), link = document.createElement('a');
+  link.href = url; link.download = name; document.body.append(link); link.click(); link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+// Store media unchanged: JPEG and MP4 already use compression; ZIP64 is unnecessary below 100 MB.
+function makeZip(files) {
+  const parts = [], directory = []; let offset = 0, centralSize = 0;
+  for (const {name, bytes} of files) {
+    const filename = new TextEncoder().encode(name); let crc = 0xffffffff;
+    for (const byte of bytes) { crc ^= byte; for (let bit = 0; bit < 8; bit++) crc = (crc >>> 1) ^ ((crc & 1) ? 0xedb88320 : 0); }
+    crc = (crc ^ 0xffffffff) >>> 0;
+    const local = new Uint8Array(30), l = new DataView(local.buffer);
+    l.setUint32(0, 0x04034b50, true); l.setUint16(4, 20, true); l.setUint16(6, 0x800, true); l.setUint16(12, 33, true);
+    l.setUint32(14, crc, true); l.setUint32(18, bytes.length, true); l.setUint32(22, bytes.length, true); l.setUint16(26, filename.length, true);
+    parts.push(local, filename, bytes);
+    const central = new Uint8Array(46), c = new DataView(central.buffer);
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x800, true); c.setUint16(14, 33, true);
+    c.setUint32(16, crc, true); c.setUint32(20, bytes.length, true); c.setUint32(24, bytes.length, true); c.setUint16(28, filename.length, true); c.setUint32(42, offset, true);
+    directory.push(central, filename); centralSize += central.length + filename.length; offset += local.length + filename.length + bytes.length;
+  }
+  const end = new Uint8Array(22), e = new DataView(end.buffer);
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, centralSize, true); e.setUint32(16, offset, true);
+  return new Blob([...parts, ...directory, end], {type:'application/zip'});
+}

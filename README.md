@@ -85,3 +85,8 @@ Referensi implementasi: [yt-dlp Instagram extractor](https://github.com/yt-dlp/y
 ## Preferensi tampilan
 
 Pengunjung baru mulai dalam bahasa ID dan tema Light. Pilihan EN/Dark tersimpan di localStorage browser; tidak mengikuti pengaturan OS secara otomatis. Tema diterapkan sebelum stylesheet dimuat. Tidak ada penyimpanan preferensi di server.
+
+### Media tools
+Select individual media or all results and download a ZIP (100 MB total media limit). Failed ZIP entries remain selected for retry. Individual downloads have a retry button and retain the 150 MB limit. Format and size are shown when known; actual MIME and size update after downloading. Large previews open in a keyboard-accessible dialog. The last 20 successful post URLs are stored only in this browser and can be cleared; media URLs and files are not saved in history.
+
+Run frontend checks with `node --test tests/*.cjs`. ZIP tests also require Python 3.

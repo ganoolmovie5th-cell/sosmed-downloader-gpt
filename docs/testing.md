@@ -35,3 +35,8 @@ Chrome: layout desktop 1440×1000 dan mobile emulation 390×844. Form, hasil nya
 ## Pembaruan 28 November 2026
 
 15 tes Python dan 6 tes Node untuk preferensi bahasa/tema. Default ID/Light, pemulihan pilihan valid, fallback nilai tidak dikenal, storage diblokir, lokalisasi status dinamis, dan cakupan semua pesan error API diuji. UI ID/light dan EN/dark diperiksa pada desktop dan mobile. Worker produksi diperbaiki agar mewarisi direktori dependensi runtime; URL Instagram pengguna telah lolos domain produksi setelah perbaikan.
+
+## Download features — 29 November 2026
+- Added binary-preservation ZIP checks using Python's standard ZIP reader, MIME/size rejection, and failed-request retry tests.
+- ZIP stores original media bytes; total selected payload limited to 100 MB. Single downloads retain the 150 MB limit.
+- Browser checks cover selection, preview dialog, download messages, and local history. Source restrictions still apply.
