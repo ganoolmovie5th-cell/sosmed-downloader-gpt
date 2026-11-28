@@ -4,32 +4,32 @@
     {
       "name": "Instagram",
       "verified": true,
-      "status": "Sampel lolos",
-      "note": "Dua postingan: 17 foto + 1 video. Unduhan sumber berhasil."
+      "status": "Teruji",
+      "note": "Foto dan video dari postingan publik."
     },
     {
       "name": "TikTok",
       "verified": false,
       "status": "Unduhan dibatasi",
-      "note": "URL video ditemukan; CDN menolak unduhan pada sampel uji."
+      "note": "Sebagian unduhan diblokir oleh sumber."
     },
     {
       "name": "Facebook",
       "verified": true,
-      "status": "Sampel lolos",
-      "note": "Video + audio terpisah berhasil diunduh. Foto belum diuji."
+      "status": "Teruji",
+      "note": "Video dan audio terpisah. Foto belum diuji."
     },
     {
       "name": "X / Twitter",
       "verified": true,
-      "status": "Sampel lolos",
-      "note": "Satu foto dan satu video berhasil diunduh."
+      "status": "Teruji",
+      "note": "Foto dan video dari postingan publik."
     },
     {
       "name": "Threads",
       "verified": false,
       "status": "Eksperimental",
-      "note": "Belum ada sampel media yang berhasil diambil."
+      "note": "Belum berhasil pada sampel uji."
     }
   ]
 }

@@ -31,3 +31,7 @@ Chrome: layout desktop 1440×1000 dan mobile emulation 390×844. Form, hasil nya
 - Pembatasan Instagram/TikTok/X/Meta bisa berubah kapan saja. Tidak ada jaminan seluruh postingan tersedia.
 - Foto Facebook dan unduhan Threads belum lolos uji nyata. TikTok belum lolos unduhan.
 - Worker tidak menggabungkan stream audio/video. Rate limit hanya per instance, bukan global.
+
+## Pembaruan 28 November 2026
+
+15 tes Python dan 6 tes Node untuk preferensi bahasa/tema. Default ID/Light, pemulihan pilihan valid, fallback nilai tidak dikenal, storage diblokir, lokalisasi status dinamis, dan cakupan semua pesan error API diuji. UI ID/light dan EN/dark diperiksa pada desktop dan mobile. Worker produksi diperbaiki agar mewarisi direktori dependensi runtime; URL Instagram pengguna telah lolos domain produksi setelah perbaikan.

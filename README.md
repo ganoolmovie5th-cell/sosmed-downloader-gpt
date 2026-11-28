@@ -1,6 +1,6 @@
 # Sosmed Downloader
 
-Website berbahasa Indonesia untuk mengambil **media dari URL postingan publik**, tanpa akun pengguna atau API berbayar. Frontend HTML/CSS/JavaScript statis, API Python di Vercel. Logo SVG dibuat khusus untuk proyek ini.
+Website dengan pilihan bahasa Indonesia/English dan tema light/dark untuk mengambil **media dari URL postingan publik**, tanpa akun pengguna atau API berbayar. Frontend HTML/CSS/JavaScript statis, API Python di Vercel. Logo SVG dibuat khusus untuk proyek ini.
 
 Domain canonical: **https://www.sosmed-downloader.web.id/**
 
@@ -34,6 +34,7 @@ Buka http://127.0.0.1:8765. Tidak membutuhkan Node.js untuk menjalankan aplikasi
 ```sh
 python -m unittest discover -s tests -v
 node --check public/app.js
+node --test tests/test_preferences.cjs
 ```
 
 ## Deploy ke Vercel
@@ -80,3 +81,7 @@ Tidak ada database, cookie autentikasi pengguna, telemetry aplikasi, atau penyim
 - `.github/workflows/test.yml`: pemeriksaan otomatis setiap push/PR.
 
 Referensi implementasi: [yt-dlp Instagram extractor](https://github.com/yt-dlp/yt-dlp/blob/master/yt_dlp/extractor/instagram.py), [gallery-dl](https://github.com/mikf/gallery-dl), [Vercel Python runtime](https://vercel.com/docs/functions/runtimes/python). `gallery-dl` berlisensi GPL-2.0; Requests berlisensi Apache-2.0. Dependensi diinstal oleh pip, tidak disalin ke repository.
+
+## Preferensi tampilan
+
+Pengunjung baru mulai dalam bahasa ID dan tema Light. Pilihan EN/Dark tersimpan di localStorage browser; tidak mengikuti pengaturan OS secara otomatis. Tema diterapkan sebelum stylesheet dimuat. Tidak ada penyimpanan preferensi di server.

@@ -1,7 +1,7 @@
 # Brand assets
 
-Instagram, Facebook, TikTok, Threads and X SVG marks are vendored from Simple Icons 16.0.0 (CC0): https://github.com/simple-icons/simple-icons/tree/16.0.0/icons
+Instagram, Facebook and TikTok color SVGs: https://github.com/pheralb/svgl/tree/main/static/library (MIT; see svgl-license.txt).
 
-Shapes are unchanged, displayed in monochrome. Brand names remain as accessible alt text and tooltips. Trademarks belong to their respective owners. The website does not claim affiliation.
+Threads and X monochrome SVGs: Simple Icons 16.0.0 (CC0): https://github.com/simple-icons/simple-icons/tree/16.0.0/icons. These brands use monochrome identities; dark mode switches to a light mark.
 
-The project logo uses stacked media frames, with no directional arrow.
+All SVGs are served locally. Brand names remain as accessible labels. Trademarks belong to their owners; no affiliation is claimed.

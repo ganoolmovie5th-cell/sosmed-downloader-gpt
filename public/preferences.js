@@ -1,0 +1,147 @@
+'use strict';
+const english = {
+  "Teruji": "Verified samples",
+  "Foto dan video dari postingan publik.": "Photos and videos from public posts.",
+  "Sebagian unduhan diblokir oleh sumber.": "Some downloads are blocked by the source.",
+  "Video dan audio terpisah. Foto belum diuji.": "Separate video and audio. Photos are untested.",
+  "Belum berhasil pada sampel uji.": "No successful test sample yet.",
+  "Failed to fetch": "Unable to connect. Please try again.",
+  "Langsung ke formulir": "Skip to form",
+  "Cara pakai": "How it works",
+  "Platform": "Platforms",
+  "Satu tautan.": "One link.",
+  "Simpan momennya.": "Keep the moment.",
+  "Unduh foto dan video dari postingan publik, tanpa kompresi ulang.": "Download photos and videos from public posts, without re-encoding.",
+  "Tanpa akun": "No account needed",
+  "Gratis": "Free to use",
+  "Koleksi Anda": "Your collection",
+  "Masukkan tautan postingan": "Enter a post link",
+  "URL postingan publik": "Public post URL",
+  "Batalkan": "Cancel",
+  "Gunakan tautan postingan lengkap, bukan profil atau tautan pendek.": "Use a full post link, not a profile or short link.",
+  "Deteksi otomatis": "Auto-detect",
+  "Status dukungan": "Availability",
+  "Media": "Media",
+  "Semua": "All",
+  "Foto": "Photo",
+  "Video": "Videos",
+  "Audio": "Audio",
+  "Belum ada media": "No media yet",
+  "Masukkan tautan di atas untuk mulai.": "Enter a link above to get started.",
+  "Unduhan gagal? Pilih “Buka berkas” lalu simpan lewat browser. Proses ulang jika tautan kedaluwarsa.": "Download failed? Choose “Open file” and save it in your browser. Submit the link again if it expires.",
+  "Salin tautan": "Copy link",
+  "Buka postingan publik dan salin URL-nya.": "Open a public post and copy its URL.",
+  "Submit": "Submit",
+  "Masukkan tautan untuk mencari media.": "Enter the link to find its media.",
+  "Unduh": "Download",
+  "Pilih foto atau video yang ingin disimpan.": "Choose a photo or video to save.",
+  "Status platform": "Platform availability",
+  "Hasil dapat berbeda untuk setiap postingan.": "Results may vary by post.",
+  "Memuat status…": "Loading availability…",
+  "Hanya postingan publik. Akun privat, story, dan unduhan seluruh profil belum tersedia.": "Public posts only. Private accounts, stories and full-profile downloads are not available.",
+  "Pertanyaan umum": "FAQ",
+  "Apakah kualitasnya original?": "Is this original quality?",
+  "Media tidak dikompresi ulang. Kualitas mengikuti berkas yang tersedia dari platform, bukan berkas sebelum diunggah. Video dan audio terpisah akan diberi label.": "Media is not re-encoded. Quality depends on the file available from the platform, not the original upload. Separate video and audio tracks are labeled.",
+  "Mengapa unduhan gagal?": "Why did a download fail?",
+  "Postingan bisa dihapus, memerlukan login, atau dibatasi oleh platform. Coba postingan publik lain.": "A post may be deleted, require login, or be restricted by the platform. Try another public post.",
+  "Apakah tautan saya disimpan?": "Are my links stored?",
+  "Kami tidak menyimpan riwayat tautan atau media di database. Tautan dikirim ke sumber untuk diproses. Hosting dan layanan analitik dapat mencatat data kunjungan.": "We do not store link history or media in a database. Links are sent to the source for processing. Hosting and analytics services may record visit data.",
+  "Simpan konten milik Anda atau yang Anda punya izin untuk unduh.": "Save content you own or have permission to download.",
+  "Bahasa": "Language",
+  "Tema": "Theme",
+  "Navigasi utama": "Main navigation",
+  "Filter jenis media": "Filter media type",
+  "Platform yang dapat dicoba": "Available platforms",
+  "Mencari media…": "Finding media…",
+  "Tidak ada media dengan jenis ini.": "No media of this type.",
+  "Pratinjau tidak tersedia. Coba buka berkas.": "Preview unavailable. Try opening the file.",
+  "Tanpa kompresi ulang": "No re-encoding",
+  "Unduh berkas": "Download file",
+  "Buka berkas": "Open file",
+  "Tautan media disalin.": "Media link copied.",
+  "Clipboard diblokir. Klik kanan atau tekan lama “Buka berkas” untuk menyalin tautan.": "Clipboard blocked. Right-click or hold “Open file” to copy its link.",
+  "Menghubungkan ke sumber…": "Connecting to source…",
+  "Berkas dikirim ke pengelola unduhan browser.": "File sent to your browser’s download manager.",
+  "Unduhan langsung dibatasi atau berkas terlalu besar. Pilih “Buka berkas”, lalu simpan lewat menu browser.": "Direct download is restricted or the file is too large. Choose “Open file”, then save it in your browser.",
+  "Gunakan URL postingan Instagram, TikTok, Facebook, X, atau Threads.": "Use an Instagram, TikTok, Facebook, X or Threads post URL.",
+  "Server tidak memberikan hasil yang valid. Coba lagi nanti.": "The server returned an invalid response. Please try again later.",
+  "Media tidak dapat diproses.": "Unable to process this media.",
+  "Waktu tunggu habis. Coba lagi dengan postingan lain.": "Request timed out. Try another post.",
+  "Pencarian dibatalkan. Anda bisa memasukkan tautan lain.": "Search cancelled. You can enter another link.",
+  "Status pengujian tidak dapat dimuat. Seluruh platform dianggap eksperimental.": "Availability could not be loaded. Treat all platforms as experimental.",
+  "Audio terpisah": "Separate audio",
+  "Video · audio terpisah": "Video · separate audio",
+  "Sampel lolos": "Sample verified",
+  "Unduhan dibatasi": "Restricted",
+  "Eksperimental": "Experimental",
+  "Dua postingan: 17 foto + 1 video. Unduhan sumber berhasil.": "Two posts: 17 photos and 1 video downloaded successfully.",
+  "URL video ditemukan; CDN menolak unduhan pada sampel uji.": "Video found; the source blocked the sample download.",
+  "Video + audio terpisah berhasil diunduh. Foto belum diuji.": "Separate video and audio downloaded. Photos are untested.",
+  "Satu foto dan satu video berhasil diunduh.": "One photo and one video downloaded successfully.",
+  "Belum ada sampel media yang berhasil diambil.": "No successful media sample yet.",
+  "Sumber mengarahkan permintaan ke alamat yang tidak diizinkan.": "The source redirected to a disallowed address.",
+  "Alamat jaringan sumber tidak diizinkan.": "The source network address is not allowed.",
+  "Data postingan terlalu besar untuk diproses.": "The post data is too large to process.",
+  "Instagram belum menyediakan akses publik untuk postingan ini.": "Instagram has not provided public access to this post.",
+  "Instagram membatasi postingan ini untuk pengunjung tanpa login.": "Instagram restricts this post for logged-out visitors.",
+  "Format postingan ini belum didukung. Coba tautan foto, video, atau reel langsung.": "This post format is not supported. Try a direct photo, video or reel link.",
+  "X menyediakan data embed publik; media tertentu mungkin tidak tersedia.": "X provides public embed data; some media may be unavailable.",
+  "Sumber memisahkan video dan audio. Unduh keduanya; video dapat tidak memiliki suara. Aplikasi ini tidak menggabungkan berkas.": "The source separates video and audio. Download both; the video may have no sound. This app does not merge files.",
+  "Platform menolak akses publik atau format media berubah. Coba postingan lain; tidak perlu memasukkan akun atau cookie.": "Public access was denied or the media format changed. Try another post; no account or cookies are needed.",
+  "Masukkan URL postingan publik yang valid.": "Enter a valid public post URL.",
+  "URL mengandung karakter yang tidak valid.": "The URL contains invalid characters.",
+  "Gunakan URL https dari Instagram, TikTok, Facebook, X, atau Threads.": "Use an HTTPS URL from Instagram, TikTok, Facebook, X or Threads.",
+  "Gunakan URL postingan lengkap, bukan profil, story, atau tautan pendek. Buka postingannya lalu salin URL dari browser.": "Use a full post URL, not a profile, story or short link. Open the post and copy its URL from the browser.",
+  "Media belum dapat diambil. Postingan mungkin dibatasi, dihapus, tanpa media, atau membutuhkan login. Coba postingan publik lain.": "Media unavailable. The post may be restricted, deleted, contain no media or require login. Try another public post.",
+  "Hanya 20 media pertama ditampilkan untuk membatasi waktu proses.": "Only the first 20 media files are shown to limit processing time.",
+  "Gunakan formulir untuk memproses postingan.": "Use the form to process a post.",
+  "Permintaan harus berasal dari website ini.": "Requests must come from this website.",
+  "Format permintaan harus JSON.": "The request must use JSON.",
+  "Ukuran permintaan tidak valid.": "Invalid request size.",
+  "Permintaan terlalu besar atau kosong.": "The request is too large or empty.",
+  "JSON tidak valid.": "Invalid JSON.",
+  "Permintaan harus berupa objek JSON.": "The request must be a JSON object.",
+  "Terlalu banyak permintaan. Coba lagi dalam satu menit.": "Too many requests. Try again in one minute.",
+  "Server sedang memproses permintaan lain. Coba sebentar lagi.": "The server is busy. Please try again shortly.",
+  "Pemrosesan media gagal. Coba lagi nanti.": "Media processing failed. Please try again later.",
+  "Sumber belum merespons dalam 23 detik. Coba lagi atau gunakan postingan lain.": "The source did not respond within 23 seconds. Try again or use another post.",
+  "Layanan sementara gagal. Silakan coba lagi.": "The service is temporarily unavailable. Please try again."
+};
+let language = 'id';
+let theme = 'light';
+try {
+  if (localStorage.getItem('sosmed-language') === 'en') language = 'en';
+  if (localStorage.getItem('sosmed-theme') === 'dark') theme = 'dark';
+} catch { /* Storage may be unavailable in private browsing. */ }
+document.documentElement.lang = language;
+document.documentElement.dataset.theme = theme;
+function t(text) {
+  if (language === 'id') return text;
+  if (Object.hasOwn(english, text)) return english[text];
+  return text.replace(/^(\d+) berkas ditemukan\. Pilih media yang ingin disimpan\.$/, '$1 files found. Choose a file to save.')
+    .replace(/^Mengunduh ([\d.]+) MB…$/, 'Downloading $1 MB…')
+    .replace(/^Foto (\d+) dari postingan$/, 'Photo $1 from the post')
+    .replace(/^Unduh (.+) (\d+)$/, (_, label, index) => `Download ${t(label)} ${index}`)
+    .replace(/^(Video · audio terpisah|Audio terpisah) (\d+)$/, (_, label, index) => `${t(label)} ${index}`)
+    .replace(/^Salin tautan media (\d+)$/, 'Copy media link $1');
+}
+function setCopy(node, text) {
+  node.dataset.i18n = text;
+  node.textContent = t(text);
+}
+function applyLanguage(value) {
+  language = value === 'en' ? 'en' : 'id';
+  document.documentElement.lang = language;
+  document.querySelectorAll('[data-i18n]').forEach(node => { node.textContent = t(node.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-alt]').forEach(node => { node.alt = t(node.dataset.i18nAlt); });
+  document.querySelectorAll('[data-i18n-aria]').forEach(node => { node.setAttribute('aria-label', t(node.dataset.i18nAria)); });
+  document.title = language === 'en' ? 'Sosmed Downloader — Save photos & videos' : 'Sosmed Downloader — Unduh foto & video';
+  try { localStorage.setItem('sosmed-language', language); } catch {}
+}
+function applyTheme(value) {
+  theme = value === 'dark' ? 'dark' : 'light';
+  document.documentElement.dataset.theme = theme;
+  document.querySelectorAll('img[data-platform="tiktok"]').forEach(node => { node.src = theme === 'dark' ? '/icons/tiktok-dark.svg' : '/icons/tiktok.svg'; });
+  document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#17221c' : '#f8f9f5';
+  try { localStorage.setItem('sosmed-theme', theme); } catch {}
+}

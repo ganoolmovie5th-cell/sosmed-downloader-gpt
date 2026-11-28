@@ -11,3 +11,5 @@ Loading: stable results area, progress text, cancel. Empty: guidance, no invente
 Error: specific message, editable URL, retry. Partial: visible warnings above returned files.
 Success: file count, per-file download and original URL fallback. Permission: clipboard failure explains manual paste.
 Platform availability is derived from live tests; isolated samples never imply universal support.
+
+Preferences update: ID/EN and Light/Dark selectors. New visitors default to ID/Light, saved preferences persist locally. Branded color SVGs, no beta badge, paste button or repository link. Concise copy; explicit error and partial-result limitations remain. Dark mode must preserve readable controls and logos.
