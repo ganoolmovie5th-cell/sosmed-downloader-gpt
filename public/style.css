@@ -8,7 +8,8 @@ button,a{touch-action:manipulation}
 button{cursor:pointer}
 a{color:inherit}
 button:disabled{cursor:wait;opacity:.65}
-button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #b56b24;outline-offset:4px}
+button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--green);outline-offset:4px}
+.input-shell input:focus-visible{outline:none}
 [hidden]{display:none!important}
 .wrap{width:min(1120px,calc(100% - 64px));margin-inline:auto}
 .skip{position:fixed;left:20px;top:-100px;background:white;padding:15px;z-index:10}
