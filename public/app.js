@@ -171,7 +171,7 @@ function renderHistory() {
     const {url, at} = entry;
     const row = element('div', 'history-row');
     const details = element('div', 'history-details');
-    const date = element('time'); if (at) { date.dateTime = new Date(at).toISOString(); date.textContent = new Date(at).toLocaleString(language === 'en' ? 'en-GB' : 'id-ID'); } else setCopy(date, 'Waktu tidak tersedia');
+    const date = element('time'); if (at) { date.dateTime = new Date(at).toISOString(); date.textContent = new Date(at).toLocaleDateString(language === 'en' ? 'en-GB' : 'id-ID', {day:'numeric', month:'short', year:'numeric'}) + (language === 'en' ? ', at ' : ', pukul ') + new Date(at).toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit', hour12:false}); } else setCopy(date, 'Waktu tidak tersedia');
     details.append(platformLogo(detect(url)), document.createTextNode(names[detect(url)]), date);
     const button = element('button', 'history-entry'); button.type = 'button'; button.textContent = url;
     button.addEventListener('click', () => { if (activeRequest || zipBusy || activeDownloads) return; $('#url').value = url; $('#url').dispatchEvent(new Event('input')); $('#resolve-form').requestSubmit(); $('#url').scrollIntoView({block:'center'}); });
