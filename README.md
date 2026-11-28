@@ -93,3 +93,8 @@ Run frontend checks with `node --test tests/*.cjs`. ZIP tests also require Pytho
 
 ### Compact media cards and Instagram usernames
 Cards show selection, preview and download actions; source links appear only after a failed download. Instagram usernames and profile URLs are accepted experimentally, limited to the first public profile page and 20 media files. Live profile probes returned HTTP 429; use post URLs when profile access is restricted.
+
+### Download control and stability (29 November)
+ZIP downloads can be cancelled during network transfer and ZIP packing; no archive is saved on cancellation and selection is retained. Progress shows current file, completed/failed counts, and bytes. Refresh links resolves the current result source again (even if the input was edited), retaining old results on failure and clearing selection on success. History entries include platform and local access time with per-entry deletion; legacy URL-only history migrates with an unknown time. Gallery Previous/Next controls preserve media order and stop playback when changing media.
+
+Live recheck: both Instagram samples, Facebook, and two X samples resolved; a third X sample failed. TikTok resolved but media download returned 403. Threads had no media. Instagram username requests returned 429; no claim of working username extraction. Explicit timeout, network, rate-limit, private-account, and missing-username responses now distinguish failure cases; 429 responses include Retry-After.

@@ -117,13 +117,21 @@ def instagram_profile(url):
                             params={'username': username},
                             headers={'User-Agent': 'Mozilla/5.0', 'X-IG-App-ID': '936619743392459'})
     message = 'Instagram membatasi akses username ini. Gunakan URL postingan publiknya.'
+    if response.status_code == 429:
+        raise ResolveError('Instagram sedang membatasi permintaan username. Tunggu sebentar atau gunakan URL postingan.', 429)
+    if response.status_code == 404:
+        raise ResolveError('Username Instagram tidak ditemukan. Periksa ejaannya atau gunakan URL postingan.', 422)
+    if response.status_code >= 500:
+        raise ResolveError('Sumber sedang mengalami gangguan. Coba lagi nanti.', 503)
     if response.status_code != 200:
         raise ResolveError(message, 422)
     try:
         user = (response.json().get('data') or {}).get('user') or {}
     except (ValueError, AttributeError):
         raise ResolveError(message, 422)
-    if not user or user.get('is_private'):
+    if user.get('is_private'):
+        raise ResolveError('Akun Instagram privat tidak didukung. Gunakan postingan akun publik.', 422)
+    if not user:
         raise ResolveError(message, 422)
     items = []
     # shortcut: only the public profile's first page, never crawl an entire account on Vercel.
@@ -236,5 +244,13 @@ if __name__ == '__main__':
         print(json.dumps({'ok': True, **result}))
     except ResolveError as exc:
         print(json.dumps({'ok': False, 'error': str(exc), 'status': exc.status}))
+    except requests.Timeout:
+        print(json.dumps({'ok': False, 'status': 504, 'error': 'Sumber terlalu lama merespons. Coba lagi nanti.'}))
+    except requests.HTTPError as exc:
+        status = exc.response.status_code if exc.response is not None else 502
+        message = 'Sumber membatasi permintaan. Tunggu sebentar sebelum mencoba lagi.' if status == 429 else 'Sumber sedang mengalami gangguan. Coba lagi nanti.' if status >= 500 else 'Sumber menolak akses publik. Gunakan postingan publik lain.'
+        print(json.dumps({'ok': False, 'status': 429 if status == 429 else 503 if status >= 500 else 422, 'error': message}))
+    except requests.ConnectionError:
+        print(json.dumps({'ok': False, 'status': 503, 'error': 'Tidak dapat terhubung ke sumber. Coba lagi nanti.'}))
     except Exception:
         print(json.dumps({'ok': False, 'status': 422, 'error': 'Platform menolak akses publik atau format media berubah. Coba postingan lain; tidak perlu memasukkan akun atau cookie.'}))

@@ -19,6 +19,8 @@ class handler(BaseHTTPRequestHandler):
     def reply(self, status, data):
         body = json.dumps(data).encode()
         self.send_response(status)
+        if status == 429:
+            self.send_header('Retry-After', '60')
         self.send_header('Content-Type', 'application/json; charset=utf-8')
         self.send_header('Cache-Control', 'no-store')
         self.send_header('X-Robots-Tag', 'noindex, nofollow')

@@ -40,3 +40,6 @@ Chrome: layout desktop 1440×1000 dan mobile emulation 390×844. Form, hasil nya
 - Added binary-preservation ZIP checks using Python's standard ZIP reader, MIME/size rejection, and failed-request retry tests.
 - ZIP stores original media bytes; total selected payload limited to 100 MB. Single downloads retain the 150 MB limit.
 - Browser checks cover selection, preview dialog, download messages, and local history. Source restrictions still apply.
+
+## Control and stability update — 29 November 2026
+Unit tests cover cancellation of network fetch and ZIP creation plus byte/total progress. Browser checks with controlled responses cover successful ZIP, cancellation with selection retained and no new save, failed refresh preserving media, controls re-enabled after resolution, gallery navigation, history timestamps and per-item deletion. Live upstream checks: Instagram 8/10 media, Facebook 2 media, two X samples 1 media each; one X and Threads sample fail. TikTok media download 403; username @nasa returns 429.

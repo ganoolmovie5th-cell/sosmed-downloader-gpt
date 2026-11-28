@@ -1,5 +1,22 @@
 'use strict';
 const english = {
+  "Refresh tautan": "Refresh links",
+  "Batalkan ZIP": "Cancel ZIP",
+  "Sebelumnya": "Previous",
+  "Berikutnya": "Next",
+  "Membuat ZIP…": "Building ZIP…",
+  "ZIP dibatalkan. Pilihan media tetap tersimpan.": "ZIP cancelled. Your selection is preserved.",
+  "Hapus": "Delete",
+  "Waktu tidak tersedia": "Time unavailable",
+  "Instagram sedang membatasi permintaan username. Tunggu sebentar atau gunakan URL postingan.": "Instagram is rate-limiting username requests. Wait or use a post URL.",
+  "Username Instagram tidak ditemukan. Periksa ejaannya atau gunakan URL postingan.": "Instagram username not found. Check spelling or use a post URL.",
+  "Sumber sedang mengalami gangguan. Coba lagi nanti.": "The source is temporarily unavailable. Try again later.",
+  "Akun Instagram privat tidak didukung. Gunakan postingan akun publik.": "Private Instagram accounts are not supported. Use a public account post.",
+  "Sumber terlalu lama merespons. Coba lagi nanti.": "The source timed out. Try again later.",
+  "Sumber membatasi permintaan. Tunggu sebentar sebelum mencoba lagi.": "The source is rate-limiting requests. Wait before retrying.",
+  "Sumber menolak akses publik. Gunakan postingan publik lain.": "The source denied public access. Try another public post.",
+  "Tidak dapat terhubung ke sumber. Coba lagi nanti.": "Unable to connect to the source. Try again later.",
+
   "URL postingan atau username Instagram": "Post URL or Instagram username",
   "Masukkan URL postingan atau @username Instagram. Akses username masih eksperimental.": "Enter a post URL or Instagram @username. Username access is experimental.",
   "Postingan publik dan username Instagram (eksperimental). Akun privat dan story tidak didukung.": "Public posts and Instagram usernames (experimental). Private accounts and stories are not supported.",
@@ -148,7 +165,7 @@ document.documentElement.dataset.theme = theme;
 function t(text) {
   if (language === 'id') return text;
   if (Object.hasOwn(english, text)) return english[text];
-  return text.replace(/^Pilih media (\d+)$/, 'Select media $1').replace(/^(\d+) dipilih$/, '$1 selected').replace(/^Menyiapkan ZIP (\d+)\/(\d+)…$/, 'Preparing ZIP $1/$2…').replace(/^ZIP: (\d+) berhasil, (\d+) gagal\. Media gagal tetap dipilih untuk dicoba ulang\.$/, 'ZIP: $1 succeeded, $2 failed. Failed files remain selected for retry.').replace(/^(\d+) berkas ditemukan\. Pilih media yang ingin disimpan\.$/, '$1 files found. Choose a file to save.')
+  return text.replace(/^ZIP: (\d+) berhasil, 0 gagal\.$/, 'ZIP: $1 succeeded, 0 failed.').replace(/^Berkas (\d+)\/(\d+) · (\d+) berhasil · (\d+) gagal · ([\d.]+) MB$/, 'File $1/$2 · $3 succeeded · $4 failed · $5 MB').replace(/^Pilih media (\d+)$/, 'Select media $1').replace(/^(\d+) dipilih$/, '$1 selected').replace(/^Menyiapkan ZIP (\d+)\/(\d+)…$/, 'Preparing ZIP $1/$2…').replace(/^ZIP: (\d+) berhasil, (\d+) gagal\. Media gagal tetap dipilih untuk dicoba ulang\.$/, 'ZIP: $1 succeeded, $2 failed. Failed files remain selected for retry.').replace(/^(\d+) berkas ditemukan\. Pilih media yang ingin disimpan\.$/, '$1 files found. Choose a file to save.')
     .replace(/^Mengunduh ([\d.]+) MB…$/, 'Downloading $1 MB…')
     .replace(/^Foto (\d+) dari postingan$/, 'Photo $1 from the post')
     .replace(/^Unduh (.+) (\d+)$/, (_, label, index) => `Download ${t(label)} ${index}`)

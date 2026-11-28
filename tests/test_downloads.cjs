@@ -10,7 +10,7 @@ function setup(fetch) {
 }
 test('ZIP opens in a standard reader and preserves binary bytes and filenames', async () => {
   const api = setup(); const bytes = new Uint8Array([0,1,255,128,10]);
-  const blob = api.makeZip([{name:'sosmed-1.jpg',bytes},{name:'sosmed-2.mp4',bytes}]);
+  const blob = await api.makeZip([{name:'sosmed-1.jpg',bytes},{name:'sosmed-2.mp4',bytes}]);
   const result = spawnSync('python3',['-c',"import sys,zipfile,io; z=zipfile.ZipFile(io.BytesIO(sys.stdin.buffer.read())); assert z.testzip() is None; assert z.namelist()==['sosmed-1.jpg','sosmed-2.mp4']; assert z.read('sosmed-2.mp4')==bytes([0,1,255,128,10])"],{input:Buffer.from(await blob.arrayBuffer())});
   assert.equal(result.status,0,result.stderr.toString());
 });
@@ -25,4 +25,18 @@ test('failed request can retry and successful bytes are unchanged', async () => 
   const blob=await api.fetchMedia({url:'https://example.com/a'},10);
   assert.equal(await blob.text(),'abc'); assert.equal(api.fileName({type:'image'},1,blob.type),'sosmed-1.jpg');
   assert.equal(api.fileName({type:'audio'},2,'video/mp4'),'sosmed-2.m4a');
+});
+test('external cancellation stops network download and ZIP packing', async () => {
+  const controller = new AbortController();
+  const api = setup((_url, options) => new Promise((_resolve,reject) => {
+    options.signal.addEventListener('abort',()=>reject(new Error('aborted')), {once:true});
+  }));
+  const pending = api.fetchMedia({url:'https://example.com/a'},10,()=>{},controller.signal);
+  controller.abort(); await assert.rejects(pending);
+  await assert.rejects(api.makeZip([{name:'a.jpg',bytes:new Uint8Array(100)}],controller.signal));
+});
+test('download reports bytes with source total when supplied', async () => {
+  const updates=[]; const api=setup(async()=>new Response('abc',{headers:{'content-type':'image/jpeg','content-length':'3'}}));
+  await api.fetchMedia({url:'https://example.com/a'},10,(bytes,total)=>updates.push([bytes,total]));
+  assert.deepEqual(updates,[[3,3]]);
 });

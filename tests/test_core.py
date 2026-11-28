@@ -76,7 +76,12 @@ class InstagramTests(unittest.TestCase):
         from unittest.mock import MagicMock
         response = MagicMock(status_code=429)
         with patch('server.worker.requests.get', return_value=response):
-            with self.assertRaises(ResolveError): instagram_profile('https://www.instagram.com/test')
+            with self.assertRaises(ResolveError) as caught: instagram_profile('https://www.instagram.com/test')
+            self.assertEqual(caught.exception.status, 429)
+            for source_status, expected_status in [(404, 422), (503, 503)]:
+                response.status_code = source_status
+                with self.assertRaises(ResolveError) as caught: instagram_profile('https://www.instagram.com/test')
+                self.assertEqual(caught.exception.status, expected_status)
             response.status_code = 200
             response.json.return_value = {'data': {'user': {'is_private': True}}}
             with self.assertRaises(ResolveError): instagram_profile('https://www.instagram.com/test')
