@@ -119,4 +119,4 @@ Checks: `npm test`, `python -m unittest discover -s tests`; browser smoke: `npx 
 Still blocked by public source access: TikTok CDN 403, Instagram username data access, Threads media and the supplied Facebook group-photo sample. Full-profile pagination cannot be validated while the first profile page is blocked; it is not advertised as implemented. No login cookies, paid APIs or proxy service were added.
 
 ### Google Tag Manager
-The site uses the existing published container `GTM-KS3JH23D` with GA4 destination `G-1R972X7S4F`. See `docs/analytics.md` for configuration, verification and account-UI limitations. The initialization is externalized to preserve CSP; do not add a duplicate direct GA4 snippet.
+The site uses container `GTM-WBWNWVKV`. Its published version was empty when installed; a confirmed GA4 Google tag still needs to be configured and published. See `docs/analytics.md` for configuration, verification and account-UI limitations. The initialization is externalized to preserve CSP; do not add a duplicate direct GA4 snippet.

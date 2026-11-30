@@ -63,3 +63,6 @@ Live probes: davinaakaramoy profile-data endpoint returns 404 locally; Threads a
 Local WebKit package extraction stalled and manually extracted WebKit crashed on launch (exit 134); no local WebKit pass is claimed. The reproducible browser suite runs on Linux WebKit in CI, covering queue partial failure/cancel, history import/export, resolution filtering, mobile overflow, and actual WASM mux. Physical iPhone remains untested.
 
 GTM addition: 19 Python + 18 Node tests pass. Local server now applies production CSP. Chrome confirms one GTM script request, one GA4 page_view to G-1R972X7S4F accepted with HTTP 204, no console warnings/errors, and successful WASM load under that CSP. Analytics fixtures use blocked requests in automated browser tests.
+
+## GTM replacement — 30 November 2026
+User supplied GTM-WBWNWVKV, replacing GTM-KS3JH23D. Public container HTTP 200; published resource contains empty tags/predicates/rules. Earlier GA4 collection evidence above belongs to the former container and does not verify the replacement. GA4 setup awaits a confirmed Measurement ID.
