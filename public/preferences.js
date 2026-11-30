@@ -1,5 +1,36 @@
 'use strict';
 const english = {
+  "Video dan audio terpisah; bisa digabung di browser. Foto sampel masih gagal.": "Video and audio are separate; merge in your browser. The photo sample still fails.",
+  "Unduh video dengan audio": "Download video with audio",
+  "Memuat penggabung (sekitar 32 MB)…": "Loading merger (about 32 MB)\u2026",
+  "Mengunduh video dan audio…": "Downloading video and audio\u2026",
+  "Menggabungkan tanpa kompresi ulang…": "Merging without re-encoding\u2026",
+  "Video dengan audio dikirim ke browser.": "Video with audio sent to browser.",
+  "Penggabungan dibatalkan.": "Merge cancelled.",
+  "Penggabungan gagal. Maksimal 50 MB; coba unduh video dan audio terpisah.": "Merge failed. Maximum 50 MB; try downloading video and audio separately.",
+
+  "Beberapa tautan sekaligus": "Multiple links",
+  "Satu tautan per baris, maksimal 10": "One link per line, up to 10",
+  "Proses antrean": "Process queue",
+  "Hentikan antrean": "Stop queue",
+  "Resolusi minimal": "Minimum resolution",
+  "Semua resolusi": "All resolutions",
+  "Urutkan": "Sort by",
+  "Urutan postingan": "Post order",
+  "Resolusi tertinggi": "Highest resolution",
+  "Resolusi terendah": "Lowest resolution",
+  "Ekspor riwayat": "Export history",
+  "Impor riwayat": "Import history",
+  "Riwayat berhasil digabungkan.": "History merged successfully.",
+  "Berkas riwayat tidak valid. Gunakan ekspor JSON, maksimal 1 MB.": "Invalid history file. Use an exported JSON file, up to 1 MB.",
+  "Masukkan 1–10 tautan, satu per baris.": "Enter 1\u201310 links, one per line.",
+  "Menunggu": "Waiting",
+  "Memproses…": "Processing\u2026",
+  "Dibatalkan": "Cancelled",
+  "Sudah dikirim ke browser": "Already sent to browser",
+  "Unduhan sebelumnya gagal": "Previous download failed",
+  "Susunan media berubah. Submit ulang postingannya.": "Media order changed. Submit the post again.",
+
   "Tautan berbagi belum membuka postingan publik. Buka postingannya lalu salin URL lengkap.": "The share link did not open a public post. Open the post and copy its full URL.",
   "Unduhan gagal": "Failed downloads",
   "Coba ulang semua dalam ZIP": "Retry all as ZIP",
@@ -147,7 +178,7 @@ const english = {
   "Instagram membatasi postingan ini untuk pengunjung tanpa login.": "Instagram restricts this post for logged-out visitors.",
   "Format postingan ini belum didukung. Coba tautan foto, video, atau reel langsung.": "This post format is not supported. Try a direct photo, video or reel link.",
   "X menyediakan data embed publik; media tertentu mungkin tidak tersedia.": "X provides public embed data; some media may be unavailable.",
-  "Sumber memisahkan video dan audio. Unduh keduanya; video dapat tidak memiliki suara. Aplikasi ini tidak menggabungkan berkas.": "The source separates video and audio. Download both; the video may have no sound. This app does not merge files.",
+  "Sumber memisahkan video dan audio. Gabungkan di browser (maksimal 50 MB) atau unduh keduanya.": "The source separates video and audio. Merge in your browser (up to 50 MB) or download both.",
   "Platform menolak akses publik atau format media berubah. Coba postingan lain; tidak perlu memasukkan akun atau cookie.": "Public access was denied or the media format changed. Try another post; no account or cookies are needed.",
   "Masukkan URL postingan publik yang valid.": "Enter a valid public post URL.",
   "URL mengandung karakter yang tidak valid.": "The URL contains invalid characters.",
@@ -179,7 +210,7 @@ document.documentElement.dataset.theme = theme;
 function t(text) {
   if (language === 'id') return text;
   if (Object.hasOwn(english, text)) return english[text];
-  return text.replace(/^ZIP: (\d+) berhasil, 0 gagal\.$/, 'ZIP: $1 succeeded, 0 failed.').replace(/^Berkas (\d+)\/(\d+) · (\d+) berhasil · (\d+) gagal · ([\d.]+) MB$/, 'File $1/$2 · $3 succeeded · $4 failed · $5 MB').replace(/^Pilih media (\d+)$/, 'Select media $1').replace(/^(\d+) dipilih$/, '$1 selected').replace(/^Menyiapkan ZIP (\d+)\/(\d+)…$/, 'Preparing ZIP $1/$2…').replace(/^ZIP: (\d+) berhasil, (\d+) gagal\. Media gagal tetap dipilih untuk dicoba ulang\.$/, 'ZIP: $1 succeeded, $2 failed. Failed files remain selected for retry.').replace(/^(\d+) berkas ditemukan\. Pilih media yang ingin disimpan\.$/, '$1 files found. Choose a file to save.')
+  return text.replace(/^(\d+) dikirim ke browser · (\d+) gagal$/, '$1 sent to browser · $2 failed').replace(/^ZIP: (\d+) berhasil, 0 gagal\.$/, 'ZIP: $1 succeeded, 0 failed.').replace(/^Berkas (\d+)\/(\d+) · (\d+) berhasil · (\d+) gagal · ([\d.]+) MB$/, 'File $1/$2 · $3 succeeded · $4 failed · $5 MB').replace(/^Pilih media (\d+)$/, 'Select media $1').replace(/^(\d+) dipilih$/, '$1 selected').replace(/^Menyiapkan ZIP (\d+)\/(\d+)…$/, 'Preparing ZIP $1/$2…').replace(/^ZIP: (\d+) berhasil, (\d+) gagal\. Media gagal tetap dipilih untuk dicoba ulang\.$/, 'ZIP: $1 succeeded, $2 failed. Failed files remain selected for retry.').replace(/^(\d+) berkas ditemukan\. Pilih media yang ingin disimpan\.$/, '$1 files found. Choose a file to save.')
     .replace(/^Mengunduh ([\d.]+) MB…$/, 'Downloading $1 MB…')
     .replace(/^Foto (\d+) dari postingan$/, 'Photo $1 from the post')
     .replace(/^Unduh (.+) (\d+)$/, (_, label, index) => `Download ${t(label)} ${index}`)

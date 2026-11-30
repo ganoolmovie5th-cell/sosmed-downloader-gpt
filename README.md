@@ -103,3 +103,20 @@ Live recheck: both Instagram samples, Facebook, and two X samples resolved; a th
 Failed downloads list a safe reason and can be retried together as ZIP. History can be searched by username, URL or platform. Filenames include source platform, post identifier and media index without tracking query parameters. Active transfers/ZIP creation register a browser leave-page warning (browser support applies). Gallery supports Left/Right keys and horizontal photo swipes, preserving native video controls.
 
 Facebook/Threads share URLs are expanded only to validated posts on the same platform; Facebook group post URLs are accepted. Recognizing a URL does not guarantee source media access. See `docs/testing.md` for the user samples and unresolved upstream restrictions.
+
+## Queue, history, refresh and browser merging — 30 November 2026
+
+Run `npm ci && npm run build` before `python dev.py`. Vercel runs the same build to copy the pinned ffmpeg.wasm runtime into static assets; Python extraction remains unchanged. Assets are served by this site, not a third-party runtime CDN. The approximately 32 MB single-thread WASM core loads only when merging video/audio. Upstream licenses and source references are published at `/vendor/NOTICE.txt` and adjacent license files.
+
+- Expand **Beberapa tautan sekaligus** for 1–10 URLs/usernames, one per line. Processing is sequential; a failed entry does not discard earlier results. Stop cancels the current browser request and keeps collected results. The server worker retains its existing 23-second limit.
+- Downloads retry a refreshed source once on 403/404 or browser network/CORS errors. Refresh must preserve media count, type and file path; otherwise submit again. ZIP shares the refresh result across files from the same source. Unchanged links and source restrictions still fail clearly.
+- History records sent-to-browser/failed results and preserves them after reload. The browser cannot confirm saving to disk. Export/import uses versioned JSON, maximum 1 MB, validates known HTTPS hosts, removes tracking tokens and merges up to 20 entries without replacing history on invalid input. Media binaries are never exported. Prior slot markers are displayed only if the current media path matches.
+- Filter by type/minimum short-edge resolution and sort by source order or pixel area. Unknown dimensions are excluded from minimum-resolution filters. Select-all selects visible filtered results; selection survives sorting.
+- A single video/audio pair from the same source can be merged into MP4 inside a worker using stream copy (`-c copy`), without re-encoding. Combined input limit is 50 MB; operation deadline is two minutes, with cancel and cleanup. Unsupported codecs, insufficient memory, or inaccessible source files still fail safely. Multiple-source batches do not guess audio pairings.
+
+Checks: `npm test`, `python -m unittest discover -s tests`; browser smoke: `npx playwright install webkit` then `npm run test:browser` with dev.py running. `TEST_URL` can target a deployment; browser fixtures do not establish upstream availability.
+
+Still blocked by public source access: TikTok CDN 403, Instagram username data access, Threads media and the supplied Facebook group-photo sample. Full-profile pagination cannot be validated while the first profile page is blocked; it is not advertised as implemented. No login cookies, paid APIs or proxy service were added.
+
+### Google Tag Manager
+The site uses the existing published container `GTM-KS3JH23D` with GA4 destination `G-1R972X7S4F`. See `docs/analytics.md` for configuration, verification and account-UI limitations. The initialization is externalized to preserve CSP; do not add a duplicate direct GA4 snippet.

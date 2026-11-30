@@ -51,3 +51,15 @@ Unit tests cover cancellation of network fetch and ZIP creation plus byte/total 
 User samples: TikTok @nanakoot/video/7713440071856180501 resolves but CDN download returns 403. Threads share/EI8vvCt05 expands to @dicky_dwipersani/post/DgUjpmoCRwb; public page and embed provide no structured original media. Facebook share/p/1AEYVqefUT expands to groups/868877778059163/posts/1542724167341184; extractor cannot obtain its photos. Instagram davinaakaramoy profile exists publicly, but profile data endpoint returned 404; message no longer asserts the account does not exist. Preview/OpenGraph images are not substituted for original post media.
 
 Unresolved: anonymous username access, these Threads/Facebook photos, TikTok download access, whole-profile pagination, Facebook audio/video merging. Physical Safari/iPhone and large-file memory behavior remain untested. Beforeunload warnings depend on browser support and user interaction.
+
+## Additional queue and recovery release — 30 November 2026
+
+19 Python + 17 Node tests pass. New checks cover history migration/import host validation, tracking removal and outcome validation, queue bounds/deduplication, stable resolution filtering/sorting, shared one-time refresh, refusal of changed media, and no retry for rate-limit/size/server failures.
+
+Chrome controlled-response checks: sequential queue with partial failure (4 retained media from 2 successes), cancellation marks current/pending entries and restores controls, minimum-resolution filter and visible selection, JSON export. Actual ffmpeg.wasm merged synthetic H.264 video + AAC audio into MP4; ffprobe inspected both output tracks. This demonstrates muxing, not live Facebook download availability.
+
+Live probes: davinaakaramoy profile-data endpoint returns 404 locally; Threads and Facebook supplied public pages expose no structured original media. Four TikTok candidate URLs were probed; all returned 403. These remain unresolved. Physical Safari/iPhone, large-file memory pressure and all-profile pagination remain unchecked.
+
+Local WebKit package extraction stalled and manually extracted WebKit crashed on launch (exit 134); no local WebKit pass is claimed. The reproducible browser suite runs on Linux WebKit in CI, covering queue partial failure/cancel, history import/export, resolution filtering, mobile overflow, and actual WASM mux. Physical iPhone remains untested.
+
+GTM addition: 19 Python + 18 Node tests pass. Local server now applies production CSP. Chrome confirms one GTM script request, one GA4 page_view to G-1R972X7S4F accepted with HTTP 204, no console warnings/errors, and successful WASM load under that CSP. Analytics fixtures use blocked requests in automated browser tests.

@@ -14,7 +14,7 @@ function fileName(item, index, mime) {
 }
 function downloadError(error) {
   if (error?.name === 'AbortError' || error?.name === 'TimeoutError') return 'Unduhan melewati batas waktu. Coba ulang.';
-  const known = ['Sumber menolak unduhan (403/404). Refresh tautan atau buka sumber.', 'Sumber membatasi unduhan (429). Tunggu sebelum mencoba lagi.', 'Sumber menolak unduhan.', 'Sumber tidak mengembalikan berkas media.', 'Batas ukuran unduhan terlampaui.', 'Berkas kosong.'];
+  const known = ['Susunan media berubah. Submit ulang postingannya.','Sumber menolak unduhan (403/404). Refresh tautan atau buka sumber.', 'Sumber membatasi unduhan (429). Tunggu sebelum mencoba lagi.', 'Sumber menolak unduhan.', 'Sumber tidak mengembalikan berkas media.', 'Batas ukuran unduhan terlampaui.', 'Berkas kosong.'];
   return known.includes(error?.message) ? error.message : 'Koneksi atau izin unduhan browser dibatasi. Coba ulang atau buka sumber.';
 }
 async function fetchMedia(item, limit, progress = () => {}, signal) {
@@ -25,7 +25,7 @@ async function fetchMedia(item, limit, progress = () => {}, signal) {
   const timer = setTimeout(() => controller.abort(), 90000);
   try {
     const response = await fetch(item.url, {signal:controller.signal, credentials:'omit', referrerPolicy:'no-referrer'});
-    if (!response.ok) throw new Error([403,404].includes(response.status) ? 'Sumber menolak unduhan (403/404). Refresh tautan atau buka sumber.' : response.status === 429 ? 'Sumber membatasi unduhan (429). Tunggu sebelum mencoba lagi.' : 'Sumber menolak unduhan.');
+    if (!response.ok) throw Object.assign(new Error([403,404].includes(response.status) ? 'Sumber menolak unduhan (403/404). Refresh tautan atau buka sumber.' : response.status === 429 ? 'Sumber membatasi unduhan (429). Tunggu sebelum mencoba lagi.' : 'Sumber menolak unduhan.'), {status:response.status});
     const mime = response.headers.get('content-type')?.split(';')[0] || '';
     if (!/^(image|video|audio)\//.test(mime)) throw new Error('Sumber tidak mengembalikan berkas media.');
     if (Number(response.headers.get('content-length')) > limit) throw new Error('Batas ukuran unduhan terlampaui.');

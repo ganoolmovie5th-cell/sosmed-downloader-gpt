@@ -1,5 +1,5 @@
 {
-  "testedAt": "2026-11-29",
+  "testedAt": "2026-11-30",
   "platforms": [
     {
       "name": "Instagram",
@@ -17,7 +17,7 @@
       "name": "Facebook",
       "verified": true,
       "status": "Teruji",
-      "note": "Video dan audio terpisah. Foto belum diuji."
+      "note": "Video dan audio terpisah; bisa digabung di browser. Foto sampel masih gagal."
     },
     {
       "name": "X / Twitter",

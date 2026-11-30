@@ -257,7 +257,7 @@ def resolve(url):
     else:
         items, title = gallery(url)
     if any(i and i['type'] == 'audio' for i in items):
-        warnings.append('Sumber memisahkan video dan audio. Unduh keduanya; video dapat tidak memiliki suara. Aplikasi ini tidak menggabungkan berkas.')
+        warnings.append('Sumber memisahkan video dan audio. Gabungkan di browser (maksimal 50 MB) atau unduh keduanya.')
         for i in items:
             if i and i['type'] == 'video':
                 i['label'] = 'Video · audio terpisah'
