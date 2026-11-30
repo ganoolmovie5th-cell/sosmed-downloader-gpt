@@ -11,6 +11,7 @@ let zipController = null;
 let activeDownloads = 0;
 let resultSource = '';
 let previewIndex = 0;
+const failures = new Map();
 let historyEntries = [];
 try {
   const saved = JSON.parse(localStorage.getItem('sosmed-history') || '[]');
@@ -34,7 +35,7 @@ $('#refresh-media').addEventListener('click', () => resolveMedia(resultSource, t
 async function resolveMedia(source, refresh = false) {
   if (activeRequest || zipBusy || activeDownloads) return;
   if (!detect(source)) { status('Gunakan URL postingan Instagram, TikTok, Facebook, X, atau Threads.', 'error'); return; }
-  if (!refresh) { media = []; selected.clear(); resultSource = ''; setCopy($('#batch-status'), ''); render(); $('#warnings').hidden = true; $('#result-caption').hidden = true; }
+  if (!refresh) { media = []; selected.clear(); failures.clear(); renderFailures(); resultSource = ''; setCopy($('#batch-status'), ''); render(); $('#warnings').hidden = true; $('#result-caption').hidden = true; }
   const controller = new AbortController(); activeRequest = controller;
   const timeout = setTimeout(() => controller.abort('timeout'), 28000);
   busy(true); status('Mencari media…', 'loading');
@@ -44,7 +45,7 @@ async function resolveMedia(source, refresh = false) {
     try { data = await response.json(); } catch { throw new Error('Server tidak memberikan hasil yang valid. Coba lagi nanti.'); }
     if (!response.ok || !data.ok) throw new Error(data.error || 'Media tidak dapat diproses.');
     if (!Array.isArray(data.items) || !data.items.every(item => item && ['image','video','audio'].includes(item.type) && safeMediaURL(item.url))) throw new Error('Server tidak memberikan hasil yang valid. Coba lagi nanti.');
-    media = data.items; selected.clear(); currentFilter = 'all'; resultSource = data.source || source;
+    media = data.items.map(item => ({...item, source:data.source || source})); failures.clear(); renderFailures(); selected.clear(); currentFilter = 'all'; resultSource = data.source || source;
     $('#url').value = resultSource;
     remember(resultSource);
     $('#warnings').replaceChildren();
@@ -94,18 +95,36 @@ async function downloadMedia(item, index, button, message) {
   button.disabled = true; setCopy(message, 'Menghubungkan ke sumber…');
   try {
     const blob = await fetchMedia(item, MEDIA_LIMIT, bytes => setCopy(message, `Mengunduh ${(bytes / 1048576).toFixed(1)} MB…`));
-    saveBlob(blob, fileName(item, index, blob.type));
+    saveBlob(blob, fileName(item, index, blob.type)); failures.delete(item); renderFailures();
     setCopy(button, 'Unduh berkas'); setCopy(message, 'Berkas dikirim ke pengelola unduhan browser.');
-  } catch { setCopy(button, 'Coba ulang'); delete message.dataset.i18n; const fallback = element('a', '', 'Buka sumber'); fallback.href = item.url; fallback.target = '_blank'; fallback.rel = 'noopener noreferrer'; message.replaceChildren(element('span', '', 'Unduhan gagal. Coba ulang atau buka sumber.'), document.createTextNode(' '), fallback); }
+  } catch (error) { failures.set(item, downloadError(error)); renderFailures(); setCopy(button, 'Coba ulang'); delete message.dataset.i18n; const fallback = element('a', '', 'Buka sumber'); fallback.href = item.url; fallback.target = '_blank'; fallback.rel = 'noopener noreferrer'; message.replaceChildren(element('span', '', 'Unduhan gagal. Coba ulang atau buka sumber.'), document.createTextNode(' '), fallback); }
   finally { button.disabled = false; activeDownloads--; busy(false); updateSelection(); }
 }
 function updateSelection() {
+  $('#retry-failed').disabled = zipBusy || !!activeRequest || activeDownloads > 0 || !failures.size;
   setCopy($('#selection-count'), `${selected.size} dipilih`);
   $('#download-zip').disabled = zipBusy || !!activeRequest || activeDownloads > 0 || !selected.size;
   $('#select-all').disabled = zipBusy || !!activeRequest; $('#clear-selection').disabled = zipBusy || !!activeRequest;
 }
 $('#select-all').addEventListener('click', () => { media.filter(item => safeMediaURL(item.url)).forEach(item => selected.add(item)); render(); });
 $('#clear-selection').addEventListener('click', () => { selected.clear(); render(); });
+function renderFailures() {
+  $('#failure-report').hidden = !failures.size; $('#failure-list').replaceChildren();
+  for (const [item, reason] of failures) {
+    const row = element('li'); row.append(document.createTextNode(`${media.indexOf(item) + 1}. `), element('span', '', reason)); $('#failure-list').append(row);
+  }
+  $('#retry-failed').disabled = zipBusy || !!activeRequest || activeDownloads > 0 || !failures.size;
+}
+$('#retry-failed').addEventListener('click', () => {
+  if (zipBusy || activeRequest || activeDownloads || !failures.size) return;
+  selected.clear(); for (const item of failures.keys()) if (media.includes(item)) selected.add(item);
+  render(); $('#download-zip').click();
+});
+function warnBeforeLeaving(event) {
+  if (!zipBusy && !activeDownloads) return;
+  event.preventDefault(); event.returnValue = '';
+}
+window.addEventListener('beforeunload', warnBeforeLeaving);
 $('#cancel-zip').addEventListener('click', () => zipController?.abort());
 $('#download-zip').addEventListener('click', async () => {
   if (zipBusy || activeRequest || activeDownloads || !selected.size) return;
@@ -125,13 +144,13 @@ $('#download-zip').addEventListener('click', async () => {
         signal.throwIfAborted();
         files.push({name:fileName(item, media.indexOf(item) + 1, blob.type), bytes:new Uint8Array(await blob.arrayBuffer())});
         used += blob.size; completed.push(item);
-      } catch (error) { if (signal.aborted) throw error; failed++; }
+      } catch (error) { if (signal.aborted) throw error; failed++; failures.set(item, downloadError(error)); renderFailures(); }
       $('#zip-progress').value = position + 1;
     }
     if (files.length) {
       setCopy($('#batch-status'), 'Membuat ZIP…');
       const blob = await makeZip(files, signal); signal.throwIfAborted(); saveBlob(blob, 'sosmed-media.zip');
-      completed.forEach(item => selected.delete(item));
+      completed.forEach(item => {selected.delete(item); failures.delete(item);}); renderFailures();
     }
     setCopy($('#batch-status'), failed ? `ZIP: ${files.length} berhasil, ${failed} gagal. Media gagal tetap dipilih untuk dicoba ulang.` : `ZIP: ${files.length} berhasil, 0 gagal.`);
   } catch { setCopy($('#batch-status'), signal.aborted ? 'ZIP dibatalkan. Pilihan media tetap tersimpan.' : 'ZIP gagal dibuat. Coba lebih sedikit media.'); }
@@ -151,6 +170,20 @@ function openPreview(item, index) {
   if (!$('#preview-dialog').open) $('#preview-dialog').showModal();
 }
 function movePreview(step) { const index = previewIndex + step; if (index >= 0 && index < media.length) openPreview(media[index], index + 1); }
+$('#preview-dialog').addEventListener('keydown', event => {
+  if (event.target.closest('video,audio,input,textarea') || event.altKey || event.ctrlKey || event.metaKey) return;
+  if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') { event.preventDefault(); movePreview(event.key === 'ArrowLeft' ? -1 : 1); }
+});
+let swipeStart = null;
+$('#preview-content').addEventListener('touchstart', event => {
+  swipeStart = event.touches.length === 1 && !event.target.closest('video,audio') ? {x:event.touches[0].clientX,y:event.touches[0].clientY} : null;
+}, {passive:true});
+$('#preview-content').addEventListener('touchend', event => {
+  if (!swipeStart || !event.changedTouches.length) return;
+  const dx = event.changedTouches[0].clientX - swipeStart.x, dy = event.changedTouches[0].clientY - swipeStart.y; swipeStart = null;
+  if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) movePreview(dx < 0 ? 1 : -1);
+}, {passive:true});
+$('#preview-content').addEventListener('touchcancel', () => { swipeStart = null; });
 $('#preview-prev').addEventListener('click', () => movePreview(-1));
 $('#preview-next').addEventListener('click', () => movePreview(1));
 $('#close-preview').addEventListener('click', () => $('#preview-dialog').close());
@@ -167,7 +200,10 @@ function remember(value) {
 function renderHistory() {
   $('#history-list').replaceChildren(); $('#clear-history').disabled = !historyEntries.length;
   if (!historyEntries.length) $('#history-list').append(element('p', '', 'Belum ada riwayat.'));
-  for (const entry of historyEntries) {
+  const query = $('#history-search').value.trim().toLowerCase();
+  const matches = historyEntries.filter(entry => `${entry.url} ${names[detect(entry.url)]}`.toLowerCase().includes(query));
+  if (historyEntries.length && !matches.length) $('#history-list').append(element('p', '', 'Riwayat tidak ditemukan.'));
+  for (const entry of matches) {
     const {url, at} = entry;
     const row = element('div', 'history-row');
     const details = element('div', 'history-details');
@@ -180,6 +216,7 @@ function renderHistory() {
     row.append(details, button, remove); $('#history-list').append(row);
   }
 }
+$('#history-search').addEventListener('input', renderHistory);
 $('#clear-history').addEventListener('click', () => { historyEntries = []; try { localStorage.removeItem('sosmed-history'); } catch {} renderHistory(); });
 renderHistory();
 $('#filters').addEventListener('click', event => { const button = event.target.closest('[data-filter]'); if (button) { currentFilter = button.dataset.filter; render(); } });

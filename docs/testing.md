@@ -26,7 +26,7 @@ Chrome: layout desktop 1440×1000 dan mobile emulation 390×844. Form, hasil nya
 
 ## Belum diuji / risiko
 
-- Belum deploy; belum ada pengujian dari IP Vercel, DNS, HTTPS domain produksi, atau eksekusi CI GitHub sampai push selesai.
+- Deployment dan domain produksi telah diperiksa pada pembaruan sebelumnya; hasil tiap rilis dicatat terpisah.
 - Belum menguji Safari/iOS, semua format postingan, file >150 MB, semua wilayah, atau beban paralel antar-instance.
 - Pembatasan Instagram/TikTok/X/Meta bisa berubah kapan saja. Tidak ada jaminan seluruh postingan tersedia.
 - Foto Facebook dan unduhan Threads belum lolos uji nyata. TikTok belum lolos unduhan.
@@ -43,3 +43,11 @@ Chrome: layout desktop 1440×1000 dan mobile emulation 390×844. Form, hasil nya
 
 ## Control and stability update — 29 November 2026
 Unit tests cover cancellation of network fetch and ZIP creation plus byte/total progress. Browser checks with controlled responses cover successful ZIP, cancellation with selection retained and no new save, failed refresh preserving media, controls re-enabled after resolution, gallery navigation, history timestamps and per-item deletion. Live upstream checks: Instagram 8/10 media, Facebook 2 media, two X samples 1 media each; one X and Threads sample fail. TikTok media download 403; username @nasa returns 429.
+
+## 30 November 2026
+
+19 Python tests and 12 Node tests pass. Added same-platform share-link canonical validation (including malicious, recursive and cross-platform targets), source-based filenames and safe download errors. Browser controlled-response checks cover failure report, retry-all ZIP, history filtering, keyboard gallery and unload warning; these do not establish upstream download availability.
+
+User samples: TikTok @nanakoot/video/7713440071856180501 resolves but CDN download returns 403. Threads share/EI8vvCt05 expands to @dicky_dwipersani/post/DgUjpmoCRwb; public page and embed provide no structured original media. Facebook share/p/1AEYVqefUT expands to groups/868877778059163/posts/1542724167341184; extractor cannot obtain its photos. Instagram davinaakaramoy profile exists publicly, but profile data endpoint returned 404; message no longer asserts the account does not exist. Preview/OpenGraph images are not substituted for original post media.
+
+Unresolved: anonymous username access, these Threads/Facebook photos, TikTok download access, whole-profile pagination, Facebook audio/video merging. Physical Safari/iPhone and large-file memory behavior remain untested. Beforeunload warnings depend on browser support and user interaction.

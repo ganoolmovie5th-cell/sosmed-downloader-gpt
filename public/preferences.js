@@ -1,5 +1,19 @@
 'use strict';
 const english = {
+  "Tautan berbagi belum membuka postingan publik. Buka postingannya lalu salin URL lengkap.": "The share link did not open a public post. Open the post and copy its full URL.",
+  "Unduhan gagal": "Failed downloads",
+  "Coba ulang semua dalam ZIP": "Retry all as ZIP",
+  "Cari riwayat": "Search history",
+  "Riwayat tidak ditemukan.": "No matching history.",
+  "Unduhan melewati batas waktu. Coba ulang.": "Download timed out. Retry.",
+  "Sumber menolak unduhan (403/404). Refresh tautan atau buka sumber.": "Source rejected the download (403/404). Refresh links or open the source.",
+  "Sumber membatasi unduhan (429). Tunggu sebelum mencoba lagi.": "Source rate-limited the download (429). Wait before retrying.",
+  "Sumber menolak unduhan.": "Source rejected the download.",
+  "Sumber tidak mengembalikan berkas media.": "Source did not return a media file.",
+  "Batas ukuran unduhan terlampaui.": "Download size limit exceeded.",
+  "Berkas kosong.": "Empty file.",
+  "Koneksi atau izin unduhan browser dibatasi. Coba ulang atau buka sumber.": "Connection or browser download access is restricted. Retry or open the source.",
+
   "Refresh tautan": "Refresh links",
   "Batalkan ZIP": "Cancel ZIP",
   "Sebelumnya": "Previous",
@@ -9,7 +23,7 @@ const english = {
   "Hapus": "Delete",
   "Waktu tidak tersedia": "Time unavailable",
   "Instagram sedang membatasi permintaan username. Tunggu sebentar atau gunakan URL postingan.": "Instagram is rate-limiting username requests. Wait or use a post URL.",
-  "Username Instagram tidak ditemukan. Periksa ejaannya atau gunakan URL postingan.": "Instagram username not found. Check spelling or use a post URL.",
+  "Instagram tidak memberikan data username ini. Periksa ejaannya atau gunakan URL postingan.": "Instagram did not provide this username’s data. Check spelling or use a post URL.",
   "Sumber sedang mengalami gangguan. Coba lagi nanti.": "The source is temporarily unavailable. Try again later.",
   "Akun Instagram privat tidak didukung. Gunakan postingan akun publik.": "Private Instagram accounts are not supported. Use a public account post.",
   "Sumber terlalu lama merespons. Coba lagi nanti.": "The source timed out. Try again later.",
@@ -182,6 +196,7 @@ function applyLanguage(value) {
   document.querySelectorAll('[data-i18n]').forEach(node => { node.textContent = t(node.dataset.i18n); });
   document.querySelectorAll('[data-i18n-alt]').forEach(node => { node.alt = t(node.dataset.i18nAlt); });
   document.querySelectorAll('[data-i18n-aria]').forEach(node => { node.setAttribute('aria-label', t(node.dataset.i18nAria)); });
+  const search = document.querySelector('#history-search'); if (search) search.placeholder = language === 'en' ? 'Search username, URL, or platform' : 'Cari username, URL, atau platform';
   document.title = language === 'en' ? 'Sosmed Downloader — Save photos & videos' : 'Sosmed Downloader — Unduh foto & video';
   try { localStorage.setItem('sosmed-language', language); } catch {}
 }

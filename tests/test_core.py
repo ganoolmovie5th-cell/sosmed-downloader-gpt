@@ -41,6 +41,21 @@ class URLTests(unittest.TestCase):
         with patch('server.worker.socket.getaddrinfo', return_value=[(2,1,6,'',('127.0.0.1',443))]), self.assertRaises(ResolveError):
             guarded_send(requests.Session(), request)
 
+class ShareTests(unittest.TestCase):
+    def test_share_links_and_group_posts(self):
+        for url in ['https://www.threads.com/share/EI8vvCt05', 'https://www.facebook.com/share/p/1AEYVqefUT/', 'https://www.facebook.com/groups/123/posts/456/']:
+            self.assertTrue(validate_post(url))
+    def test_share_canonical_is_same_platform_and_not_recursive(self):
+        from server.worker import expand_share
+        from unittest.mock import MagicMock
+        response = MagicMock(url='https://www.threads.com/share/ABC')
+        response.text = '<link rel="canonical" href="https://www.threads.com/&#064;user/post/XYZ">'
+        with patch('server.worker.requests.get', return_value=response):
+            self.assertEqual(expand_share('threads', response.url), 'https://www.threads.com/@user/post/XYZ')
+            for target in ['https://evil.test/a', 'https://www.instagram.com/p/ABC', response.url, 'http://127.0.0.1/']:
+                response.text = '<link rel="canonical" href="' + target + '">'
+                with self.assertRaises(ResolveError): expand_share('threads', response.url)
+
 class MediaTests(unittest.TestCase):
     def test_structured_media_ignores_other_posts_and_selects_largest(self):
         source = [{'code':'other','display_url':'https://s.cdninstagram.com/wrong.jpg'},

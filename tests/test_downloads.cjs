@@ -4,8 +4,8 @@ const vm = require('node:vm');
 const fs = require('node:fs');
 const {spawnSync} = require('node:child_process');
 function setup(fetch) {
-  const context = vm.createContext({Blob, TextEncoder, Uint8Array, DataView, AbortController, setTimeout, clearTimeout, fetch});
-  vm.runInContext(fs.readFileSync('public/downloads.js','utf8') + '\nglobalThis.api = {makeZip,fetchMedia,fileName};', context);
+  const context = vm.createContext({Blob, TextEncoder, Uint8Array, DataView, AbortController, URL, setTimeout, clearTimeout, fetch});
+  vm.runInContext(fs.readFileSync('public/downloads.js','utf8') + '\nglobalThis.api = {makeZip,fetchMedia,fileName,downloadError};', context);
   return context.api;
 }
 test('ZIP opens in a standard reader and preserves binary bytes and filenames', async () => {
@@ -23,8 +23,8 @@ test('failed request can retry and successful bytes are unchanged', async () => 
   let attempt=0; const api=setup(async()=>++attempt===1 ? new Response('',{status:403}) : new Response('abc',{headers:{'content-type':'image/jpeg'}}));
   await assert.rejects(api.fetchMedia({url:'https://example.com/a'},10));
   const blob=await api.fetchMedia({url:'https://example.com/a'},10);
-  assert.equal(await blob.text(),'abc'); assert.equal(api.fileName({type:'image'},1,blob.type),'sosmed-1.jpg');
-  assert.equal(api.fileName({type:'audio'},2,'video/mp4'),'sosmed-2.m4a');
+  assert.equal(await blob.text(),'abc'); assert.equal(api.fileName({type:'image'},1,blob.type),'sosmed-media-01.jpg');
+  assert.equal(api.fileName({type:'audio'},2,'video/mp4'),'sosmed-media-02.m4a');
 });
 test('external cancellation stops network download and ZIP packing', async () => {
   const controller = new AbortController();
@@ -39,4 +39,12 @@ test('download reports bytes with source total when supplied', async () => {
   const updates=[]; const api=setup(async()=>new Response('abc',{headers:{'content-type':'image/jpeg','content-length':'3'}}));
   await api.fetchMedia({url:'https://example.com/a'},10,(bytes,total)=>updates.push([bytes,total]));
   assert.deepEqual(updates,[[3,3]]);
+});
+
+test('filenames identify source without tracking tokens and errors stay safe', () => {
+  const api = setup();
+  assert.equal(api.fileName({source:'https://www.instagram.com/p/ABC/?token=secret',type:'image'},2,'image/jpeg'),'sosmed-instagram-p-ABC-02.jpg');
+  assert.equal(api.fileName({source:'https://www.facebook.com/photo.php?fbid=456&secret=token',type:'image'},1,'image/png'),'sosmed-facebook-456-01.png');
+  assert.ok(!api.downloadError(new Error('secret token')).includes('secret'));
+  assert.match(api.downloadError({name:'TimeoutError'}),/waktu/);
 });

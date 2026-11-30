@@ -3,7 +3,19 @@ const MEDIA_LIMIT = 150 * 1024 * 1024;
 const ZIP_LIMIT = 100 * 1024 * 1024;
 const extensions = {'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/avif':'avif','image/gif':'gif','video/mp4':'mp4','video/webm':'webm','audio/mp4':'m4a','audio/mpeg':'mp3'};
 function fileName(item, index, mime) {
-  return `sosmed-${index}.${item.type === 'audio' && mime === 'video/mp4' ? 'm4a' : extensions[mime] || 'bin'}`;
+  let identity = 'media';
+  try {
+    const url = new URL(item.source);
+    const platform = url.hostname.replace(/^www\./, '').split('.')[0];
+    const id = url.searchParams.get('fbid') || url.searchParams.get('v') || url.pathname.split('/').filter(Boolean).slice(-2).join('-');
+    identity = `${platform}-${id}`.replace(/[^A-Za-z0-9_-]/g, '-').slice(0,100);
+  } catch {}
+  return `sosmed-${identity}-${String(index).padStart(2,'0')}.${item.type === 'audio' && mime === 'video/mp4' ? 'm4a' : extensions[mime] || 'bin'}`;
+}
+function downloadError(error) {
+  if (error?.name === 'AbortError' || error?.name === 'TimeoutError') return 'Unduhan melewati batas waktu. Coba ulang.';
+  const known = ['Sumber menolak unduhan (403/404). Refresh tautan atau buka sumber.', 'Sumber membatasi unduhan (429). Tunggu sebelum mencoba lagi.', 'Sumber menolak unduhan.', 'Sumber tidak mengembalikan berkas media.', 'Batas ukuran unduhan terlampaui.', 'Berkas kosong.'];
+  return known.includes(error?.message) ? error.message : 'Koneksi atau izin unduhan browser dibatasi. Coba ulang atau buka sumber.';
 }
 async function fetchMedia(item, limit, progress = () => {}, signal) {
   const controller = new AbortController();
@@ -13,7 +25,7 @@ async function fetchMedia(item, limit, progress = () => {}, signal) {
   const timer = setTimeout(() => controller.abort(), 90000);
   try {
     const response = await fetch(item.url, {signal:controller.signal, credentials:'omit', referrerPolicy:'no-referrer'});
-    if (!response.ok) throw new Error('Sumber menolak unduhan.');
+    if (!response.ok) throw new Error([403,404].includes(response.status) ? 'Sumber menolak unduhan (403/404). Refresh tautan atau buka sumber.' : response.status === 429 ? 'Sumber membatasi unduhan (429). Tunggu sebelum mencoba lagi.' : 'Sumber menolak unduhan.');
     const mime = response.headers.get('content-type')?.split(';')[0] || '';
     if (!/^(image|video|audio)\//.test(mime)) throw new Error('Sumber tidak mengembalikan berkas media.');
     if (Number(response.headers.get('content-length')) > limit) throw new Error('Batas ukuran unduhan terlampaui.');

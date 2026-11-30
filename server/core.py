@@ -64,13 +64,13 @@ def validate_post(value):
         if match:
             p = p.split('/status/')[0] + '/status/' + match[1]
     elif platform == 'threads':
-        match = re.fullmatch(r'/@[A-Za-z0-9_.]+/post/([A-Za-z0-9_-]+)(?:/[A-Za-z0-9_-]+)?', p)
+        match = re.fullmatch(r'/@[A-Za-z0-9_.]+/post/([A-Za-z0-9_-]+)(?:/[A-Za-z0-9_-]+)?', p) or re.fullmatch(r'/share/[A-Za-z0-9]+', p)
         host = 'www.threads.com'
         if match:
             p = '/'.join(p.split('/')[:4])
     else:
         host = 'www.facebook.com'
-        match = re.fullmatch(r'/(?:reel/(\d+)|[A-Za-z0-9_.]+/videos/(\d+)|[A-Za-z0-9_.]+/posts/(?:\d+|pfbid[A-Za-z0-9]+))', p)
+        match = re.fullmatch(r'/(?:share/(?:p/|v/)?[A-Za-z0-9]+|groups/[A-Za-z0-9_.]+/posts/(?:\d+|pfbid[A-Za-z0-9]+)|reel/(\d+)|[A-Za-z0-9_.]+/videos/(\d+)|[A-Za-z0-9_.]+/posts/(?:\d+|pfbid[A-Za-z0-9]+))', p)
         if p in ('/watch', '/video.php', '/photo.php', '/photo'):
             key = 'fbid' if p.startswith('/photo') else 'v'
             value = parse_qs(u.query).get(key, [''])[0]

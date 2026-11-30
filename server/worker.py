@@ -56,6 +56,31 @@ class JSONScripts(HTMLParser):
                 pass
             self.reading = False
 
+class CanonicalLink(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.urls = []
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if tag == 'link' and attrs.get('rel') == 'canonical':
+            self.urls.append(attrs.get('href', ''))
+        elif tag == 'meta' and attrs.get('property') == 'og:url':
+            self.urls.append(attrs.get('content', ''))
+
+def expand_share(platform, url):
+    response = requests.get(url, headers={'User-Agent': 'Mozilla/5.0'})
+    response.raise_for_status()
+    parser = CanonicalLink()
+    parser.feed(response.text)
+    for candidate in [response.url, *parser.urls]:
+        try:
+            target_platform, target = validate_post(candidate)
+        except ResolveError:
+            continue
+        if target_platform == platform and not urlsplit(target).path.startswith('/share/'):
+            return target
+    raise ResolveError('Tautan berbagi belum membuka postingan publik. Buka postingannya lalu salin URL lengkap.', 422)
+
 def structured_media(documents, code):
     stack, visited = list(documents), 0
     while stack and visited < 100000:
@@ -120,7 +145,7 @@ def instagram_profile(url):
     if response.status_code == 429:
         raise ResolveError('Instagram sedang membatasi permintaan username. Tunggu sebentar atau gunakan URL postingan.', 429)
     if response.status_code == 404:
-        raise ResolveError('Username Instagram tidak ditemukan. Periksa ejaannya atau gunakan URL postingan.', 422)
+        raise ResolveError('Instagram tidak memberikan data username ini. Periksa ejaannya atau gunakan URL postingan.', 422)
     if response.status_code >= 500:
         raise ResolveError('Sumber sedang mengalami gangguan. Coba lagi nanti.', 503)
     if response.status_code != 200:
@@ -210,6 +235,8 @@ def gallery(url):
 
 def resolve(url):
     platform, url = validate_post(url)
+    if urlsplit(url).path.startswith('/share/'):
+        url = expand_share(platform, url)
     warnings = []
     if platform == 'x':
         response = requests.get('https://cdn.syndication.twimg.com/tweet-result',
