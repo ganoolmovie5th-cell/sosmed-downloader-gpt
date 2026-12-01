@@ -4,7 +4,7 @@ const vm = require('node:vm');
 const fs = require('node:fs');
 function setup(extra={}) {
   const context = vm.createContext({URL,URLSearchParams,AbortSignal,TypeError,Date,...extra});
-  vm.runInContext(fs.readFileSync('public/workflow.js','utf8')+'\nglobalThis.api={historyURL,cleanHistory,queueInputs,visibleMedia,fetchRenewed};',context);
+  vm.runInContext(fs.readFileSync('public/workflow.js','utf8')+'\nglobalThis.api={historyURL,cleanHistory,queueInputs,visibleMedia,fetchRenewed,pendingQueue,resolveDiagnosis,requestMedia};',context);
   return context.api;
 }
 test('history migration strips tracking and validates imported links and outcomes',()=>{
@@ -38,4 +38,25 @@ test('refresh refuses changed media and never retries size, abort or ordinary HT
   await assert.rejects(api.fetchRenewed(item,100),/Susunan media/);assert.equal(item.url,'https://s.cdninstagram.com/a.jpg');
   for(const status of [429,500,undefined]) {const other=setup({fetchMedia:async()=>{throw Object.assign(new Error('original'),{status})}});await assert.rejects(other.fetchRenewed(item,100),/original/);}
   await assert.rejects(api.fetchRenewed(item,100,()=>{},{aborted:true}));assert.equal(resolves,1);
+});
+
+test('saved queue rejects unsafe links, strips tracking and deduplicates canonical sources',()=>{
+  const api=setup({normalizeInput:value=>value.startsWith('@') ? `https://www.instagram.com/${value.slice(1)}` : value});
+  assert.equal(api.pendingQueue('@demo\nhttps://www.instagram.com/demo/?tracking=1'),'https://www.instagram.com/demo');
+  assert.equal(api.pendingQueue(''),'');
+  for (const value of ['https://evil.test/post','javascript:alert(1)','https://user:pass@instagram.com/demo']) assert.throws(()=>api.pendingQueue(value));
+});
+test('HTTP status survives resolution and diagnoses rate limits without claiming deleted content',async()=>{
+  const api=setup({fetch:async()=>({ok:false,status:429,json:async()=>({ok:false,error:'Limited'})})});
+  await assert.rejects(api.requestMedia('https://www.instagram.com/demo'),error=>error.status===429);
+  assert.match(api.resolveDiagnosis({status:429}),/satu menit/);
+  assert.match(api.resolveDiagnosis({status:400}),/Periksa URL/);
+  assert.match(api.resolveDiagnosis({status:422}),/tidak membuktikan/);
+  assert.match(api.resolveDiagnosis({status:504}),/belum merespons/);
+});
+
+test('failed renewal preserves the original media access error',async()=>{
+  const original=Object.assign(new Error('denied'),{status:403});
+  const api=setup({fetchMedia:async()=>{throw original;},fetch:async()=>({ok:false,status:429,json:async()=>({error:'limited'})})});
+  await assert.rejects(api.fetchRenewed({source:'https://www.instagram.com/p/A'},100),error=>error===original);
 });

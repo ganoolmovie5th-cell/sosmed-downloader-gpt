@@ -2,14 +2,15 @@
 const MEDIA_LIMIT = 150 * 1024 * 1024;
 const ZIP_LIMIT = 100 * 1024 * 1024;
 const extensions = {'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/avif':'avif','image/gif':'gif','video/mp4':'mp4','video/webm':'webm','audio/mp4':'m4a','audio/mpeg':'mp3'};
-function fileName(item, index, mime) {
+function fileName(item, index, mime, style = 'source', date = new Date()) {
   let identity = 'media';
   try {
     const url = new URL(item.source);
     const platform = url.hostname.replace(/^www\./, '').split('.')[0];
-    const id = url.searchParams.get('fbid') || url.searchParams.get('v') || url.pathname.split('/').filter(Boolean).slice(-2).join('-');
+    const id = url.searchParams.get('fbid') || url.searchParams.get('v') || url.pathname.split('/').filter(Boolean).map(part=>part.replace(/^@/, '')).join('-');
     identity = `${platform}-${id}`.replace(/[^A-Za-z0-9_-]/g, '-').slice(0,100);
   } catch {}
+  if (style === 'dated') identity = `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}-${identity}`;
   return `sosmed-${identity}-${String(index).padStart(2,'0')}.${item.type === 'audio' && mime === 'video/mp4' ? 'm4a' : extensions[mime] || 'bin'}`;
 }
 function downloadError(error) {

@@ -1,8 +1,8 @@
 // Run against dev.py: PLAYWRIGHT_BROWSERS_PATH=... npm run test:browser
 const assert = require('node:assert/strict');
-const {webkit} = require('playwright');
+const {webkit,chromium} = require('playwright');
 (async()=>{
-  const browser = await webkit.launch({executablePath:process.env.WEBKIT_EXECUTABLE});
+  const browser = process.env.CHROMIUM_EXECUTABLE ? await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE}) : await webkit.launch({executablePath:process.env.WEBKIT_EXECUTABLE});
   const context = await browser.newContext({viewport:{width:390,height:844},hasTouch:true});
   await context.route('**://www.googletagmanager.com/**',route=>route.abort());
   await context.route('**://cdn.vercel-insights.com/**',route=>route.abort());
@@ -36,6 +36,19 @@ const {webkit} = require('playwright');
     await page.waitForFunction(()=>document.querySelector('#history-status').textContent.includes('tidak valid'));
     assert.equal(await page.evaluate(()=>JSON.stringify(historyEntries)),before);
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+    assert.equal(await page.evaluate(()=>localStorage.getItem('sosmed-queue')), 'https://www.instagram.com/p/FAIL');
+    assert.match(await page.locator('#queue-results').innerText(),/tidak membuktikan/);
+    await page.evaluate(()=>{recordDownload(media[0],'sent');render();});
+    assert.equal(await page.locator('.media-info .primary').first().isDisabled(),true);
+    await page.locator('#select-all').click();assert.equal(await page.evaluate(()=>selected.has(media[0])),false);
+    await page.locator('#skip-duplicates').uncheck();
+    assert.equal(await page.locator('.media-info .primary').first().isDisabled(),false);
+    await page.locator('#filename-style').selectOption('dated');
+    assert.match(await page.evaluate(()=>outputName(media[0],'image/jpeg')),/sosmed-\d{4}-\d{2}-\d{2}-instagram/);
+    assert.match(await page.locator('#support-list').innerText(),/Unduhan sesi ini: Berhasil/);
+    await page.locator('[data-language="en"]').click();
+    assert.match(await page.locator('#support-list').innerText(),/Download this session: Succeeded/);
+    await page.locator('[data-language="id"]').click();
     const cancelled=await page.evaluate(async()=>{
       window.fetch=async(url,opts)=>url==='/api/resolve'?new Promise((resolve,reject)=>opts.signal.addEventListener('abort',()=>reject(new DOMException('cancel','AbortError')))):realFetch(url,opts);
       document.querySelector('#queue-input').value='https://www.instagram.com/p/ONE\nhttps://www.instagram.com/p/TWO';
@@ -62,7 +75,14 @@ const {webkit} = require('playwright');
       } finally {engine.terminate();}
     });
     assert.deepEqual(merged.streams.map(s=>s.codec_type),['video','audio']);
+    await page.reload();
+    assert.equal(await page.locator('#queue-input').inputValue(),'https://www.instagram.com/p/ONE\nhttps://www.instagram.com/p/TWO');
+    assert.match(await page.locator('#queue-storage').innerText(),/dipulihkan/);
+    assert.equal(await page.locator('#filename-style').inputValue(),'dated');
+    assert.equal(await page.locator('#skip-duplicates').isChecked(),false);
+    await page.locator('#clear-queue').click();
+    assert.equal(await page.evaluate(()=>localStorage.getItem('sosmed-queue')),'');
     assert.deepEqual(errors,[]);
-    console.log('WebKit mobile: queue, partial failure, filter, selection, history export/import validation, layout and actual WASM mux passed.');
+    console.log('Mobile browser: queue recovery, diagnosis, duplicate prevention, filenames, session status, history, layout and actual WASM mux passed.');
   } finally {await context.close();await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});

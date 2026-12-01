@@ -42,7 +42,7 @@ async function requestMedia(source, signal) {
   const response = await fetch('/api/resolve', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({url:source}), signal:signal ? AbortSignal.any([signal,timeout]) : timeout});
   let data;
   try { data = await response.json(); } catch { throw new Error('Server tidak memberikan hasil yang valid. Coba lagi nanti.'); }
-  if (!response.ok || !data.ok) throw new Error(data.error || 'Media tidak dapat diproses.');
+  if (!response.ok || !data.ok) throw Object.assign(new Error(data.error || 'Media tidak dapat diproses.'), {status:response.status});
   if (!historyURL(data.source) || !Array.isArray(data.items) || !data.items.length || data.items.length > 20 || !data.items.every(item => item && ['image','video','audio'].includes(item.type) && safeMediaURL(item.url))) throw new Error('Server tidak memberikan hasil yang valid. Coba lagi nanti.');
   return {...data, warnings:Array.isArray(data.warnings) ? data.warnings : [], items:data.items.map((item,sourceIndex)=>({...item,source:data.source,sourceIndex}))};
 }
@@ -52,7 +52,8 @@ async function fetchRenewed(item, limit, progress, signal, refreshed = new Map()
   catch (error) {
     if (signal?.aborted || !item.source || !([403,404].includes(error.status) || error instanceof TypeError)) throw error;
     if (!refreshed.has(item.source)) refreshed.set(item.source,requestMedia(item.source,signal));
-    const data = await refreshed.get(item.source);
+    let data;
+    try { data = await refreshed.get(item.source); } catch (refreshError) { if (signal?.aborted) throw refreshError; throw error; }
     const original = media.filter(entry => entry.source === item.source);
     if (original.length !== data.items.length || original.some(entry=>data.items[entry.sourceIndex]?.type !== entry.type)) throw new Error('Susunan media berubah. Submit ulang postingannya.');
     const replacement = data.items[item.sourceIndex];
@@ -61,4 +62,21 @@ async function fetchRenewed(item, limit, progress, signal, refreshed = new Map()
     item.url = replacement.url;
     return fetchMedia(item,limit,progress,signal);
   }
+}
+
+function pendingQueue(value) {
+  if (typeof value !== 'string' || value.length > 20500) return '';
+  if (!value.trim()) return '';
+  return [...new Set(queueInputs(value).map(normalizeInput).map(value => {
+    const url = historyURL(value);
+    if (!url) throw new Error('Gunakan URL postingan Instagram, TikTok, Facebook, X, atau Threads.');
+    return url;
+  }))].join('\n');
+}
+function resolveDiagnosis(error) {
+  if (error?.status === 429) return 'Permintaan dibatasi. Tunggu satu menit sebelum mencoba lagi.';
+  if (error?.status === 400) return 'Periksa URL atau username. Gunakan tautan postingan lengkap.';
+  if (error?.status >= 500 || error?.name === 'TimeoutError') return 'Sumber atau server belum merespons. Coba lagi nanti.';
+  if (error instanceof TypeError) return 'Koneksi terputus. Periksa jaringan lalu coba lagi.';
+  return 'Akses publik belum tersedia. Ini tidak membuktikan postingan sudah dihapus.';
 }

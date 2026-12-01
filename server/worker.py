@@ -95,7 +95,10 @@ def structured_media(documents, code):
                     photos = (entry.get('image_versions2') or {}).get('candidates') or []
                     if videos or entry.get('video_url'):
                         best = max(videos, key=lambda x: (x.get('width') or 0)*(x.get('height') or 0)) if videos else {'url': entry['video_url']}
-                        items.append(media_item(best.get('url'), 'video', best.get('width') or entry.get('original_width'), best.get('height') or entry.get('original_height')))
+                        item = media_item(best.get('url'), 'video', best.get('width') or entry.get('original_width'), best.get('height') or entry.get('original_height'))
+                        if item and entry.get('has_audio') is False:
+                            item['hasAudio'] = False
+                        items.append(item)
                     elif (photos or entry.get('display_url')) and not entry.get('is_video'):
                         best = max(photos, key=lambda x: (x.get('width') or 0)*(x.get('height') or 0)) if photos else {'url': entry['display_url']}
                         items.append(media_item(best.get('url'), 'image', best.get('width') or entry.get('original_width'), best.get('height') or entry.get('original_height')))

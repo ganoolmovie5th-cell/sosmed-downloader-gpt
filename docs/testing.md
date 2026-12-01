@@ -66,3 +66,13 @@ GTM addition: 19 Python + 18 Node tests pass. Local server now applies productio
 
 ## GTM replacement — 30 November 2026
 User supplied GTM-WBWNWVKV, replacing GTM-KS3JH23D. Public container HTTP 200; published resource contains empty tags/predicates/rules. Earlier GA4 collection evidence above belongs to the former container and does not verify the replacement. GA4 setup awaits a confirmed Measurement ID.
+
+## Queue persistence and platform diagnosis — 1 December 2026
+
+22 Node tests and 20 Python tests cover queue host validation/canonical deduplication, HTTP diagnosis, original error preservation after failed media renewal, dated filenames and explicit source audio metadata. Browser regression coverage adds queue recovery after reload, duplicate exclusion/override, persisted filename settings, session status and bilingual labels. Local standalone Chromium failed to launch (SIGABRT); use Linux WebKit CI for the automated browser result. Actual Chrome UI resolved the 10-item Instagram sample and rendered compact resolution/order controls.
+
+Live checks: production Instagram DfPUSJdnxaP resolves 10 items, first image responds 206; X photo sample responds 206. TikTok user sample resolves one media but CDN returns 403. Local username davinaakaramoy returns 429; Threads sample has no extractable original media; Facebook share sample fails canonical expansion. Sample status is separate from per-session resolve/download outcomes. These upstream restrictions remain unresolved; full-profile pagination and physical iPhone tests remain pending.
+
+Instagram audio: downloaded all three video_versions (101/102/103) for DfPUSJdnxaP, each 1,015,715 bytes. ISO BMFF track handlers contain vide only. Source has_audio=false, clips_metadata=null, DASH manifest contains video representations only. UI labels this specific video as having no source audio; missing metadata is not interpreted as silence. No media files or signed CDN URLs are committed.
+
+Queue persistence stores only canonical pending/failed URLs, not media. Successful resolutions leave the queue. Recovery requires an explicit Process queue click. Duplicate prevention uses local history and can be disabled; browser delivery is not proof of a completed disk save. Filename dates are download dates, not inferred posting dates.

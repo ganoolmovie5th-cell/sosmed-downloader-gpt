@@ -1,23 +1,23 @@
 {
-  "testedAt": "2026-11-30",
+  "testedAt": "2026-12-01",
   "platforms": [
     {
       "name": "Instagram",
       "verified": true,
       "status": "Teruji",
-      "note": "Foto dan video dari postingan publik."
+      "note": "Postingan foto/video teruji. Username sampel dibatasi (429)."
     },
     {
       "name": "TikTok",
       "verified": false,
       "status": "Unduhan dibatasi",
-      "note": "Sebagian unduhan diblokir oleh sumber."
+      "note": "Media ditemukan; unduhan sampel ditolak sumber (403)."
     },
     {
       "name": "Facebook",
-      "verified": true,
-      "status": "Teruji",
-      "note": "Video dan audio terpisah; bisa digabung di browser. Foto sampel masih gagal."
+      "verified": false,
+      "status": "Terbatas",
+      "note": "Video pernah teruji. Tautan berbagi foto sampel belum dapat dibuka."
     },
     {
       "name": "X / Twitter",
@@ -29,7 +29,7 @@
       "name": "Threads",
       "verified": false,
       "status": "Eksperimental",
-      "note": "Belum berhasil pada sampel uji."
+      "note": "Media asli belum tersedia pada sampel publik yang diuji."
     }
   ]
 }

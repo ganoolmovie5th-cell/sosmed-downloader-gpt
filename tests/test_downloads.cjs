@@ -48,3 +48,9 @@ test('filenames identify source without tracking tokens and errors stay safe', (
   assert.ok(!api.downloadError(new Error('secret token')).includes('secret'));
   assert.match(api.downloadError({name:'TimeoutError'}),/waktu/);
 });
+
+test('dated filenames use local date and retain source identity and safe extension',()=>{
+  const api=setup(), item={source:'https://www.tiktok.com/@demo/video/123',type:'video'};
+  assert.equal(api.fileName(item,2,'video/mp4','dated',new Date(2026,11,1)), 'sosmed-2026-12-01-tiktok-demo-video-123-02.mp4');
+  assert.match(api.fileName(item,2,'video/mp4','unknown'),/^sosmed-tiktok-/);
+});

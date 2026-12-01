@@ -120,3 +120,11 @@ Still blocked by public source access: TikTok CDN 403, Instagram username data a
 
 ### Google Tag Manager
 The site uses container `GTM-WBWNWVKV`. Its published version was empty when installed; a confirmed GA4 Google tag still needs to be configured and published. See `docs/analytics.md` for configuration, verification and account-UI limitations. The initialization is externalized to preserve CSP; do not add a duplicate direct GA4 snippet.
+
+### Recovery and diagnostics
+- Pending queue survives reload; resume or clear explicitly. Successful lookups are removed.
+- Platform cards separate dated sample evidence from this session's lookup/download outcomes.
+- HTTP-aware failure guidance distinguishes invalid input, rate limits, timeouts and unknown public-access restrictions.
+- Skip previously delivered media by default, with a user override. History cannot verify a file was saved to disk.
+- Choose source-based or download-date filenames; include usernames when the source URL exposes them.
+- Instagram explicitly silent source videos are labelled. No synthetic audio is added.

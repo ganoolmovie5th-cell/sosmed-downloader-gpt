@@ -68,6 +68,12 @@ class MediaTests(unittest.TestCase):
         self.assertEqual([m['type'] for m in media], ['image','video'])
         self.assertTrue(media[0]['url'].endswith('full.jpg'))
         self.assertEqual(structured_media(source, 'absent'), ([],''))
+    def test_silent_video_flag_requires_explicit_source_metadata(self):
+        for flag in [False, True, None]:
+            items, _ = structured_media([{'code': 'ABC', 'has_audio': flag,
+                'video_versions': [{'url': 'https://s.cdninstagram.com/video.mp4'}]}], 'ABC')
+            self.assertEqual(items[0].get('hasAudio'), False if flag is False else None)
+
     def test_x_uses_original_photo_and_highest_bitrate(self):
         items = x_media({'mediaDetails':[
             {'type':'photo','media_url_https':'https://pbs.twimg.com/media/photo.jpg'},

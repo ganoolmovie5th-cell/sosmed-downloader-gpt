@@ -13,3 +13,6 @@ References:
 - https://developers.google.com/tag-platform/tag-manager/datalayer
 - https://support.google.com/tagmanager/answer/9442095
 - https://developers.google.com/tag-platform/security/guides/csp
+
+## 1 December 2026
+GTM-WBWNWVKV version 2 was published with GA4 G-1R972X7S4F on Initialization - All Pages. User-provided data collection is disabled. The user confirmed GA4 is working; no further analytics changes are part of this release.
