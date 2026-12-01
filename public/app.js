@@ -32,7 +32,7 @@ function savePending(value) {
 try {
   const savedQueue = pendingQueue(localStorage.getItem('sosmed-queue') || '');
   $('#queue-input').value = savedQueue;
-  if (savedQueue) { $('.queue-panel').open = true; setCopy($('#queue-storage'), 'Antrean dipulihkan. Klik Proses antrean untuk melanjutkan.'); }
+  if (savedQueue) { $('.queue-panel').open = true; setCopy($('#queue-storage'), 'Antrean dipulihkan. Klik Cari media untuk melanjutkan.'); }
   $('#filename-style').value = localStorage.getItem('sosmed-filename') === 'dated' ? 'dated' : 'source';
   $('#skip-duplicates').checked = localStorage.getItem('sosmed-skip-duplicates') !== 'false';
 } catch {}
@@ -119,7 +119,7 @@ function render() {
     checkbox.dataset.i18nAria = `Pilih media ${index}`; checkbox.setAttribute('aria-label', t(checkbox.dataset.i18nAria));
     checkbox.addEventListener('change', () => { checkbox.checked ? selected.add(item) : selected.delete(item); card.classList.toggle('is-selected', checkbox.checked); updateSelection(); });
     choice.append(checkbox); card.append(choice); card.classList.toggle('is-selected', checkbox.checked);
-    const expand = element('button', 'secondary', 'Pratinjau'); expand.type = 'button'; expand.addEventListener('click', () => openPreview(item, index)); info.append(expand);
+    const expand = element('button', 'secondary', 'Lihat'); expand.type = 'button'; expand.addEventListener('click', () => openPreview(item, index)); info.append(expand);
     const download = element('button', 'primary', downloadState(item) === 'sent' ? 'Unduh lagi' : 'Unduh berkas'); download.type = 'button'; download.disabled = zipBusy || !!activeRequest || !!queueController || activeDownloads > 0; download.dataset.i18nAria = `Unduh ${item.label} ${index}`; download.setAttribute('aria-label', t(download.dataset.i18nAria));
     const message = element('p', 'media-message', downloadState(item) === 'sent' ? 'Sudah dikirim ke browser' : downloadState(item) === 'failed' ? 'Unduhan sebelumnya gagal' : item.type === 'video' && item.hasAudio === false ? 'Video tanpa audio dari sumber.' : ''); message.setAttribute('role','status');
     download.addEventListener('click', () => downloadMedia(item, index, download, message));
