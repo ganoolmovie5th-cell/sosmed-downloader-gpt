@@ -1,12 +1,13 @@
 'use strict';
 const english = {
+  "Unduh lagi": "Download again",
   "Video tanpa audio dari sumber.": "The source video has no audio.",
   "Hapus antrean tersimpan": "Clear saved queue",
   "Nama berkas": "File naming",
   "Platform dan ID postingan": "Platform and post ID",
   "Tanggal unduh, platform, ID": "Download date, platform, ID",
-  "Lewati media yang sudah dikirim ke browser": "Skip media already sent to browser",
-  "Username dipakai jika tersedia pada URL. Riwayat tidak memastikan berkas tersimpan di perangkat.": "Usernames are included when available in the URL. History does not confirm files were saved on your device.",
+  "Lewati duplikat di ZIP": "Skip duplicates in ZIP",
+  "Unduh lagi tetap tersedia pada setiap berkas.": "Download again remains available for every file.",
   "Antrean tersimpan di browser ini. Hanya tautan yang belum berhasil diproses disimpan.": "Queue saved in this browser. Only links not yet successfully processed are retained.",
   "Tidak ada antrean tersimpan.": "No saved queue.",
   "Antrean belum tersimpan. Periksa tautan atau izin penyimpanan browser.": "Queue not saved. Check links or browser storage permissions.",

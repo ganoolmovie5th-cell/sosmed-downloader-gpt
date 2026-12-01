@@ -39,7 +39,13 @@ const {webkit,chromium} = require('playwright');
     assert.equal(await page.evaluate(()=>localStorage.getItem('sosmed-queue')), 'https://www.instagram.com/p/FAIL');
     assert.match(await page.locator('#queue-results').innerText(),/tidak membuktikan/);
     await page.evaluate(()=>{recordDownload(media[0],'sent');render();});
-    assert.equal(await page.locator('.media-info .primary').first().isDisabled(),true);
+    assert.equal(await page.locator('.media-info .primary').first().isDisabled(),false);
+    assert.equal(await page.locator('.media-info .primary').first().innerText(),'Unduh lagi');
+    const manual = await page.evaluate(async()=>{
+      const original=fetchRenewed;fetchRenewed=async()=>new Blob(['image bytes'],{type:'image/jpeg'});
+      try {const before=saved.length;await downloadMedia(media[0],1,document.querySelector('.media-info .primary'),document.querySelector('.media-message'));return saved.length-before;} finally {fetchRenewed=original;}
+    });
+    assert.equal(manual,1);
     await page.locator('#select-all').click();assert.equal(await page.evaluate(()=>selected.has(media[0])),false);
     await page.locator('#skip-duplicates').uncheck();
     assert.equal(await page.locator('.media-info .primary').first().isDisabled(),false);

@@ -120,14 +120,14 @@ function render() {
     checkbox.addEventListener('change', () => { checkbox.checked ? selected.add(item) : selected.delete(item); card.classList.toggle('is-selected', checkbox.checked); updateSelection(); });
     choice.append(checkbox); card.append(choice); card.classList.toggle('is-selected', checkbox.checked);
     const expand = element('button', 'secondary', 'Pratinjau'); expand.type = 'button'; expand.addEventListener('click', () => openPreview(item, index)); info.append(expand);
-    const download = element('button', 'primary', 'Unduh berkas'); download.type = 'button'; download.disabled = zipBusy || !!activeRequest || !!queueController || activeDownloads > 0 || skipDownloaded(item); download.dataset.i18nAria = `Unduh ${item.label} ${index}`; download.setAttribute('aria-label', t(download.dataset.i18nAria));
+    const download = element('button', 'primary', downloadState(item) === 'sent' ? 'Unduh lagi' : 'Unduh berkas'); download.type = 'button'; download.disabled = zipBusy || !!activeRequest || !!queueController || activeDownloads > 0; download.dataset.i18nAria = `Unduh ${item.label} ${index}`; download.setAttribute('aria-label', t(download.dataset.i18nAria));
     const message = element('p', 'media-message', downloadState(item) === 'sent' ? 'Sudah dikirim ke browser' : downloadState(item) === 'failed' ? 'Unduhan sebelumnya gagal' : item.type === 'video' && item.hasAudio === false ? 'Video tanpa audio dari sumber.' : ''); message.setAttribute('role','status');
     download.addEventListener('click', () => downloadMedia(item, index, download, message));
     info.append(download, message); card.append(info); $('#media-grid').append(card);
   });
 }
 async function downloadMedia(item, index, button, message) {
-  if (zipBusy || activeRequest || queueController || activeDownloads || button.disabled || skipDownloaded(item)) return;
+  if (zipBusy || activeRequest || queueController || activeDownloads || button.disabled) return;
   activeDownloads++; busy(false); updateSelection();
   button.disabled = true; setCopy(message, 'Menghubungkan ke sumber…');
   try {
@@ -138,7 +138,7 @@ async function downloadMedia(item, index, button, message) {
   finally { button.disabled = false; activeDownloads--; busy(false); if (failures.has(item)) updateSelection(); else render(); }
 }
 function updateSelection() {
-  document.querySelectorAll('.media-info .primary').forEach((button,index)=>{ const item = visibleMedia(media,currentFilter,Number($('#resolution-filter').value),$('#media-order').value)[index]; button.disabled = zipBusy || !!activeRequest || !!queueController || activeDownloads > 0 || (item && skipDownloaded(item)); });
+  document.querySelectorAll('.media-info .primary').forEach(button=>{button.disabled = zipBusy || !!activeRequest || !!queueController || activeDownloads > 0;});
   $('#download-merged').disabled = zipBusy || !!activeRequest || !!queueController || activeDownloads > 0;
   $('#retry-failed').disabled = zipBusy || !!activeRequest || activeDownloads > 0 || !!queueController || !failures.size;
   setCopy($('#selection-count'), `${selected.size} dipilih`);
